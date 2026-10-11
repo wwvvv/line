@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-10-11T05:48:52.714Z",
+  "base": "http://preview:4173",
+  "states": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "duration": 7.174968,
+      "checked": [
+        "built home",
+        "load pagination",
+        "return",
+        "local HLS playback",
+        "seek six seconds",
+        "no horizontal overflow"
+      ]
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "duration": 7.174968,
+      "checked": [
+        "built home",
+        "load pagination",
+        "return",
+        "local HLS playback",
+        "seek six seconds",
+        "no horizontal overflow"
+      ]
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "localLoadFont": {
+    "family": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+    "weight": "700",
+    "synthesis": "weight style small-caps"
+  },
+  "sourceLoadFont": {
+    "family": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+    "weight": "700",
+    "synthesis": "weight style small-caps"
+  },
+  "frameComparison": {
+    "seconds": 6,
+    "left": "source",
+    "right": "local built preview",
+    "purpose": "Confirm opening clip identity, not pixel acceptance for moving video."
+  },
+  "result": "passed"
+}

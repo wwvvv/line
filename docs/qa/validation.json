@@ -1,0 +1,707 @@
+{
+  "version": "0.2.0",
+  "environment": "Windows Docker Desktop; Linux Chromium; DPR 1",
+  "execution": {
+    "startedAt": "2026-10-11T05:47:00.4885210Z",
+    "result": "passed",
+    "exitCode": 0,
+    "completedAt": "2026-10-11T05:49:21.8807986Z"
+  },
+  "unitTests": {
+    "passed": 12,
+    "evidence": "evidence/final-validation.log"
+  },
+  "testStats": {
+    "startTime": "2026-10-11T05:47:05.571Z",
+    "duration": 63313.059,
+    "expected": 26,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "homepage": {
+    "createdAt": "2026-10-11T05:48:37.131Z",
+    "implementation": "pixelmatch 8.0.0 + pngjs 7.0.0; API usage follows https://github.com/mapbox/pixelmatch",
+    "options": {
+      "threshold": 0.1,
+      "includeAA": false
+    },
+    "interpretation": "Difference percentages apply only to these normalized screenshots. They are not whole-product completion percentages or a pixel-perfect acceptance claim. Exact differences include antialiasing; thresholded differences exclude detected antialiasing.",
+    "results": [
+      {
+        "device": "desktop",
+        "comparable": true,
+        "width": 1440,
+        "height": 1379,
+        "totalPixels": 1985760,
+        "differingPixels": 17071,
+        "differingPercent": 0.8597,
+        "exactDifferentPixels": 226265,
+        "exactDifferentPercent": 11.3944,
+        "pixelIdentical": false,
+        "sourceSha256": "3f96e9d970af0c3a3b0461b2e51ecc651ca124cbb2cf7f8c8df118d878b12970",
+        "localSha256": "4b5f9cd56cffed67c67aaaafd74e4e1ebaa2c68c1dddd4de4994bb524f7d947e"
+      },
+      {
+        "device": "mobile",
+        "comparable": true,
+        "width": 390,
+        "height": 1668,
+        "totalPixels": 650520,
+        "differingPixels": 8867,
+        "differingPercent": 1.3631,
+        "exactDifferentPixels": 32459,
+        "exactDifferentPercent": 4.9897,
+        "pixelIdentical": false,
+        "sourceSha256": "c664c9fcab3a1c7c45f3917130a91b45b73819e7ad28e1214d7180de92c90b6d",
+        "localSha256": "531ba5df9d6f4ac2de3e6987cc8028704db39fcc1a7605935ee85da411526b7e"
+      }
+    ]
+  },
+  "player": {
+    "capturedAt": "2026-10-11T05:48:09.321Z",
+    "scope": "Mechanical sample: static title and empty load screen only; not full-story acceptance.",
+    "normalization": "Source videos hidden to expose its captured static poster. Local still=1. Compare unmasked stage crops in identical Chromium / DPR 1.",
+    "pairs": [
+      {
+        "name": "desktop-title",
+        "dimensionsMatch": true,
+        "dimensions": [
+          1100,
+          620
+        ],
+        "perceptualDifferencePercent": 1.8980938416422288,
+        "exactDifferencePercent": 57.38357771260997,
+        "geometry": [
+          {
+            "name": "stage",
+            "source": {
+              "x": 170,
+              "y": 140.625,
+              "width": 1100,
+              "height": 618.75,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "local": {
+              "x": 170,
+              "y": 140.625,
+              "width": 1100,
+              "height": 618.75,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "start",
+            "source": {
+              "x": 222.71875,
+              "y": 475.140625,
+              "width": 198,
+              "height": 56.5625,
+              "font": "17.4167px",
+              "weight": "700",
+              "color": "rgb(24, 46, 74)"
+            },
+            "local": {
+              "x": 222.71875,
+              "y": 475.140625,
+              "width": 198,
+              "height": 56.5625,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "load",
+            "source": {
+              "x": 222.71875,
+              "y": 548.5625,
+              "width": 198,
+              "height": 56.5625,
+              "font": "17.4167px",
+              "weight": "700",
+              "color": "rgb(24, 46, 74)"
+            },
+            "local": {
+              "x": 222.71875,
+              "y": 548.5625,
+              "width": 198,
+              "height": 56.5625,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "desktop-load",
+        "dimensionsMatch": true,
+        "dimensions": [
+          1100,
+          620
+        ],
+        "perceptualDifferencePercent": 1.5957478005865104,
+        "exactDifferencePercent": 78.07961876832844,
+        "geometry": [
+          {
+            "name": "stage",
+            "source": {
+              "x": 170,
+              "y": 140.625,
+              "width": 1100,
+              "height": 618.75,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "local": {
+              "x": 170,
+              "y": 140.625,
+              "width": 1100,
+              "height": 618.75,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "slots",
+            "source": {
+              "x": 698.0331420898438,
+              "y": 267.54827880859375,
+              "width": 488.84002685546875,
+              "height": 340.5909423828125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(244, 244, 245)"
+            },
+            "local": {
+              "x": 698.0331420898438,
+              "y": 267.54827880859375,
+              "width": 488.84002685546875,
+              "height": 340.5909423828125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "first-slot",
+            "source": {
+              "x": 692.493896484375,
+              "y": 267.54827880859375,
+              "width": 233.29425048828125,
+              "height": 126.3604736328125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(255, 255, 255)"
+            },
+            "local": {
+              "x": 692.493896484375,
+              "y": 267.54827880859375,
+              "width": 233.29425048828125,
+              "height": 126.3604736328125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "pager",
+            "source": {
+              "x": 698.0331420898438,
+              "y": 563.69921875,
+              "width": 488.84002685546875,
+              "height": 44.44000244140625,
+              "font": "12.8333px",
+              "weight": "400",
+              "color": "rgba(255, 255, 255, 0.75)"
+            },
+            "local": {
+              "x": 698.0331420898438,
+              "y": 563.69921875,
+              "width": 488.84002685546875,
+              "height": 44.44000244140625,
+              "font": "12.8333px",
+              "weight": "400",
+              "color": "rgba(255, 255, 255, 0.75)"
+            },
+            "delta": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "cancel",
+            "source": {
+              "x": 727.515625,
+              "y": 634.5859375,
+              "width": 165,
+              "height": 55.328125,
+              "font": "14.6667px",
+              "weight": "700",
+              "color": "rgb(255, 255, 255)"
+            },
+            "local": {
+              "x": 727.5,
+              "y": 634.5703125,
+              "width": 165,
+              "height": 55.328125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": -0.02,
+              "y": -0.02,
+              "width": 0,
+              "height": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "mobile-title",
+        "dimensionsMatch": true,
+        "dimensions": [
+          360,
+          202
+        ],
+        "perceptualDifferencePercent": 3.3305830583058302,
+        "exactDifferencePercent": 91.84268426842685,
+        "geometry": [
+          {
+            "name": "stage",
+            "source": {
+              "x": 15.59375,
+              "y": 321.03125,
+              "width": 358.796875,
+              "height": 201.9375,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "local": {
+              "x": 15.6015625,
+              "y": 321.09375,
+              "width": 358.796875,
+              "height": 201.8125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": 0.06,
+              "width": 0,
+              "height": -0.12
+            }
+          },
+          {
+            "name": "start",
+            "source": {
+              "x": 32.7890625,
+              "y": 430.203125,
+              "width": 64.578125,
+              "height": 18.4375,
+              "font": "5.68417px",
+              "weight": "700",
+              "color": "rgb(24, 46, 74)"
+            },
+            "local": {
+              "x": 32.796875,
+              "y": 430.203125,
+              "width": 64.578125,
+              "height": 18.4375,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "load",
+            "source": {
+              "x": 32.7890625,
+              "y": 454.171875,
+              "width": 64.578125,
+              "height": 18.4375,
+              "font": "5.68417px",
+              "weight": "700",
+              "color": "rgb(24, 46, 74)"
+            },
+            "local": {
+              "x": 32.796875,
+              "y": 454.140625,
+              "width": 64.578125,
+              "height": 18.4375,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": -0.03,
+              "width": 0,
+              "height": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "mobile-load",
+        "dimensionsMatch": true,
+        "dimensions": [
+          360,
+          202
+        ],
+        "perceptualDifferencePercent": 0.9735973597359736,
+        "exactDifferencePercent": 87.92629262926293,
+        "geometry": [
+          {
+            "name": "stage",
+            "source": {
+              "x": 15.59375,
+              "y": 321.03125,
+              "width": 358.796875,
+              "height": 201.9375,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "local": {
+              "x": 15.6015625,
+              "y": 321.09375,
+              "width": 358.796875,
+              "height": 201.8125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": 0.06,
+              "width": 0,
+              "height": -0.12
+            }
+          },
+          {
+            "name": "slots",
+            "source": {
+              "x": 187.827880859375,
+              "y": 359.0961608886719,
+              "width": 159.43798828125,
+              "height": 117.87014770507812,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(244, 244, 245)"
+            },
+            "local": {
+              "x": 187.835693359375,
+              "y": 359.10406494140625,
+              "width": 159.43798828125,
+              "height": 117.8543701171875,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": 0.01,
+              "width": 0,
+              "height": -0.02
+            }
+          },
+          {
+            "name": "first-slot",
+            "source": {
+              "x": 186.02882385253906,
+              "y": 359.0961608886719,
+              "width": 76.08140563964844,
+              "height": 41.204864501953125,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(255, 255, 255)"
+            },
+            "local": {
+              "x": 186.0524139404297,
+              "y": 359.10406494140625,
+              "width": 76.08140563964844,
+              "height": 41.204833984375,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.02,
+              "y": 0.01,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "pager",
+            "source": {
+              "x": 187.827880859375,
+              "y": 462.4791259765625,
+              "width": 159.43798828125,
+              "height": 14.4871826171875,
+              "font": "4.18833px",
+              "weight": "400",
+              "color": "rgba(255, 255, 255, 0.75)"
+            },
+            "local": {
+              "x": 187.835693359375,
+              "y": 462.47125244140625,
+              "width": 159.43798828125,
+              "height": 14.4871826171875,
+              "font": "4.18596px",
+              "weight": "400",
+              "color": "rgba(255, 255, 255, 0.75)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": -0.01,
+              "width": 0,
+              "height": 0
+            }
+          },
+          {
+            "name": "cancel",
+            "source": {
+              "x": 197.4375,
+              "y": 482.2421875,
+              "width": 53.8125,
+              "height": 18.046875,
+              "font": "4.78667px",
+              "weight": "700",
+              "color": "rgb(255, 255, 255)"
+            },
+            "local": {
+              "x": 197.4453125,
+              "y": 482.1953125,
+              "width": 53.8125,
+              "height": 18.046875,
+              "font": "13px",
+              "weight": "400",
+              "color": "rgb(250, 250, 250)"
+            },
+            "delta": {
+              "x": 0.01,
+              "y": -0.05,
+              "width": 0,
+              "height": 0
+            }
+          }
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "builtPreview": {
+    "checkedAt": "2026-10-11T05:48:52.714Z",
+    "base": "http://preview:4173",
+    "states": [
+      {
+        "device": "desktop",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "duration": 7.174968,
+        "checked": [
+          "built home",
+          "load pagination",
+          "return",
+          "local HLS playback",
+          "seek six seconds",
+          "no horizontal overflow"
+        ]
+      },
+      {
+        "device": "mobile",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "duration": 7.174968,
+        "checked": [
+          "built home",
+          "load pagination",
+          "return",
+          "local HLS playback",
+          "seek six seconds",
+          "no horizontal overflow"
+        ]
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "localLoadFont": {
+      "family": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "weight": "700",
+      "synthesis": "weight style small-caps"
+    },
+    "sourceLoadFont": {
+      "family": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "weight": "700",
+      "synthesis": "weight style small-caps"
+    },
+    "frameComparison": {
+      "seconds": 6,
+      "left": "source",
+      "right": "local built preview",
+      "purpose": "Confirm opening clip identity, not pixel acceptance for moving video."
+    },
+    "result": "passed"
+  },
+  "validatedSourceHashes": {
+    "compose.yaml": "4672bce55e1720f4477312528d972045e55238759300c5ba107f59b751e5b85f",
+    "Dockerfile": "0bc7367f888c0b503460c736d02a22eec1e3710f15cf7c88924df9400ee61e2a",
+    "package-lock.json": "8ff94ae6146a1797b32966a7f0e86a640def90c259fad02daee7b5427760d9a2",
+    "package.json": "8256c98b7dd3ae8987d2417c18bd8a073742a43339511b922bec2799de1a4318",
+    "playwright.config.ts": "1478c30286d783a60cd86f8ab3e25191350fe10475ae9be970f3f40f0e57a5c7",
+    "public/reference/02ecfe169e39cbf86cb0.webp": "02ecfe169e39cbf86cb098b90593ec26fa5fea586c8d7224046c6bc86ae99b7c",
+    "public/reference/17c034343a632c637dae.mp4": "17c034343a632c637dae7eb5cfc75149ed084ec905384ef9f6c136eaf2eeb602",
+    "public/reference/1d7ee0488cad4c95be23.webp": "1d7ee0488cad4c95be238063f44f9cb71b854eb909aea53bc7f8c599c70b881c",
+    "public/reference/a388d5580edf3f34af30.webp": "a388d5580edf3f34af30be4abe9eea62aaa92aec50e5ac3760b66c11b9c86c47",
+    "public/reference/brand-dark.png": "f30de1e5557460f50172f42b31a6b4223ca7951017c625238e63dc3157ac389d",
+    "public/reference/brand-light.png": "2587324d52ec26a084d74bd51a04c8af4ff7a022d9dbae9dc1e92563728fc738",
+    "public/reference/cf02ee285ae2dd6b9606.webp": "cf02ee285ae2dd6b96062c4c7cf9eec59e171c974f744100cc6c9bd7a70e69ce",
+    "public/reference/dcd93a520d756a0882a3.webp": "dcd93a520d756a0882a3ce5244b5d220d1179e1543ed1e60d2ceb424d0c232b2",
+    "public/reference/e0ac71143b7f05a99da7.webp": "e0ac71143b7f05a99da73047ddf1547a484eb4f5f79b1746a04cf08b246b88fd",
+    "public/reference/e6748d8c4fd1a4d4cf07.webp": "e6748d8c4fd1a4d4cf071a125a52fc1c6abba04ea96967519ba42853480fc7d2",
+    "public/reference/icons.svg": "97c1a1db3debd5bc1d903ce262fd38085060dfecfb634f67d6ae5171a034f027",
+    "public/reference/manifest.json": "c08c2b5aaf71e2863cb2b6d0885aaeadfe41720757cdc6041a380e634eba849f",
+    "public/reference/player/advance.webp": "9c93c4277271ff9e2baf49f1908729394f53a47216c198b7a21c63f76ef28d99",
+    "public/reference/player/avatar.jpg": "429c0683170234e5b1beba6a468347a502e07461ee8a2fda3189a8db08e7a981",
+    "public/reference/player/button-hover.webp": "07a05b770abd3c3c9020e8d260d2bca151f2f11470c41e71f4ea0cc97bcbe794",
+    "public/reference/player/button.webp": "f0c2c99e6476b365ef8d1eaf884aa33d006e3cf5c6074780e009042636bdc2ad",
+    "public/reference/player/load-background.webp": "d1394056dc6f8017e6fa73ea4c0314c1ee3ccc60ac706dd9d78f3ae74e158928",
+    "public/reference/player/load-hover.webp": "46085bc4de08313e49af9d7634cebd0a629db44138a3377fb4a65db38208bb7b",
+    "public/reference/player/load.webp": "c61402a610fcacd966118629fa2a011f580d86e11b38fdea4a2ba6a9b461c3de",
+    "public/reference/player/manifest.json": "523420333cf4ff31f5c9966a4fea32552b374e2950a33c2b05f376a37c2cde05",
+    "public/reference/player/opening/index.m3u8": "d5d1a4ab1c9e3f2f4cf5156d597d16a9017f0c003f24331c78ac6adf2c09a6bf",
+    "public/reference/player/opening/segment-00.ts": "875f4b1133035cf616d1017a8519100946f86830400503912691233aa0b85710",
+    "public/reference/player/opening/segment-01.ts": "b8647fa610d633e093d5329b555b5236747e573815bb2d47bcd9d21b1f20aae8",
+    "public/reference/player/opening/segment-02.ts": "6b34a0b19dc2fddebcc4e8c56e1948eccd851c20a296341fad78931a07dcc22c",
+    "public/reference/player/opening/segment-03.ts": "b33822bb11e7d638d4ceef9e0b3bc3ef7718dbb9f9360884f0885db16391bb45",
+    "public/reference/player/pager.webp": "27b03e5709cd2096205833b1d7a34ada1ed3b56fb3e16f73f0320763f47f1a8e",
+    "public/reference/player/slot.webp": "571e0ee0b8c9ffd643cc1358003117eb614c9f55736d465666fee83149660320",
+    "public/reference/player/start-hover.webp": "2ea38b054552d5577da5e9fa9b3dc69cbe0a6d2b83efb4d0187929af79b303cc",
+    "public/reference/player/start.webp": "a54abb4a5c6012a3309a580eee00e9a17bf24408808c8648e2cb436371588fe6",
+    "public/reference/player/title-loop/index.m3u8": "7dec2430d3aaddbcba02356ddfdd45ce1e49111e9332d10047157ee5fb727b24",
+    "public/reference/player/title-loop/segment-00.ts": "dfaffb8450e97c136410049b40951b90e34b6bfc454a230a7dfa00a5b7b74ff3",
+    "public/reference/player/title-loop/segment-01.ts": "7c20e8b41fcd17eea74e5b32698f775defcda004f76752f2f716f86a0e468510",
+    "public/reference/player/title-loop/segment-02.ts": "e857d849d9792297446f381410266d93c2262ed809252f9ac03e35bbd4805dc5",
+    "public/reference/player/title-loop/segment-03.ts": "fae39ae09c78322c990050e8453716787c89e7e7d4b3ca2725f2b7dd51e9ab12",
+    "public/reference/player/title-loop/segment-04.ts": "6070fa46a8bcc4820b29255077e9510c2f7a9a1769f934f623cef2ceb22a5474",
+    "public/reference/player/title-loop/segment-05.ts": "742fa17eb8b425adb9dd4bf97f375c45b6f2786d574303e9fe2acee00a5f00be",
+    "public/reference/player/title.webp": "c1f2587eb605fd130eaf11dc139c9d6eebffdbbd7ffae0450a7a1758b7bcd545",
+    "public/reference/slogan-desktop-dark.png": "f424179cef4598dce763dc2d922bf7f9c4cff640e05af130eadd07a1f47e586d",
+    "public/reference/slogan-desktop-light.png": "96e03b0cbc46bcbb7fb9bcfdf66774b51ac8910fb4f9e43abb18bde7a2866c8f",
+    "public/reference/slogan-mobile-dark.png": "17bdef2136393da48ed4ada781601435b39f36bd4605085aab19b8edb79f7254",
+    "public/reference/slogan-mobile-light.png": "a008b6e6146951c5dbd30344182492b5154f595e72ae43edcac24f5e18ea9712",
+    "public/reference/wordmark-metrics.json": "8664515262df622d79c5ca80d936f70afa233c950a8a3c905dff590550e2e946",
+    "src/App.tsx": "e79a1c381879d19c2941a2caa63de2bb2bed2aff71efb3753977a40aaa7136e5",
+    "src/components/Dialogs.tsx": "43ea50f23dd802f72f08ba05446309207228aef64d9ff7568c1fb7f697997a42",
+    "src/components/Header.tsx": "5ab0c85fc8d49b18c338eba5f2ee068e4e99442984f1d15bd9f22eb2e50ddeba",
+    "src/components/Home.tsx": "1013ce41d085fff9c5d99e0e8aae215f9f1c0cb9e798445ce612acc4dccbc7c6",
+    "src/components/Icon.tsx": "fc01ebfcd8958d65ab0945ff8678823b3f04cc8d65f63e631732fb1259102613",
+    "src/components/LibraryPages.tsx": "0b3aad6d5cb4e8538b74ef3ee114d6f37a6ed0b3934a3d3659ffe362b0d9b588",
+    "src/components/Player.tsx": "05f14410eb5e0731801a14a112c057eba81cee7b23e489376295edff01c936d4",
+    "src/data.ts": "d5535fafea1a96b9bb49b82df0a336a5cd3579035425c347495e9934d1c74348",
+    "src/main.tsx": "0f3b08cffe54c2472e3be2c74af2a118912b37c60d4b0d5e649fab7b1d877a3a",
+    "src/player.css": "bff86b2e567e5b94e3404a5db623f10c5c9d88f2c6dab46fd16d32aeb24f4970",
+    "src/styles.css": "1b1d9da5124fd029b8b9e04d4e7ef1972d4737ad096f1766a7aed15da615ed5e",
+    "src/validation.mjs": "6baf41ca91e8e039ceb21fe095bd5f2f6ecfe12295a0bc47424091bf940420ff",
+    "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "tests/e2e/player.spec.ts": "810d89b2eab8aa7a85131f59000e60fa4f0ee5e71d2de22674bc0f9bd4880464",
+    "tests/e2e/portal.spec.ts": "92ac7e1906793ed9a665712cf60afcca6cb89bb9a3c36c294f693a3d8dfab964",
+    "tests/validation.test.mjs": "54a5468eba77a31ca7c9b12d5beab432ec7be95937e762c3e6d7a8fd3f9d9fc4",
+    "vite.config.ts": "7c3eb5fde2271d6da3eeb708d5f63137855d5a19e431c699a07c2aba769cc3fb"
+  },
+  "screenshots": [
+    {
+      "file": "before-font-fix-desktop-load.png",
+      "sha256": "6d0015145009c5b497ad65713b7718029b73c49178c9995ea3ca44c709fe0570"
+    },
+    {
+      "file": "desktop-home-overview.png",
+      "sha256": "2eed2df1c69021b9e5e15a2a3a7363d9977e6e3eefd969938a5543767542188f"
+    },
+    {
+      "file": "desktop-player-load-paired.png",
+      "sha256": "1be56513650e2d5385a03af1ff20b79875187c12a8220fba249d0e6ecca3c8a0"
+    },
+    {
+      "file": "desktop-player-title-paired.png",
+      "sha256": "51f3532b8e540d4ade75399ac2c7ba7c6a37cdfe720f2d727db5a509dc17acfc"
+    },
+    {
+      "file": "mobile-home-paired.png",
+      "sha256": "b8a1e4c6393bd32b1d8950e237c7e39ac4a19e8cef899d9e48cf457a912158f1"
+    },
+    {
+      "file": "mobile-player-load-paired.png",
+      "sha256": "079a996d847e7af891e09d1d17f45c26471e92094fbc9f995f5e8d2ec3f7c751"
+    },
+    {
+      "file": "mobile-player-title-paired.png",
+      "sha256": "413d5dffec2a9592f9812ebadc4c927ebabf6224eccab99fd069965020e0b671"
+    },
+    {
+      "file": "opening-six-seconds-paired.png",
+      "sha256": "d35cea78af81b89530fc9aad80b100c36a8f9140fcea901626969f7b3128301f"
+    }
+  ],
+  "acceptance": "Passed executable regression and scoped visual comparison. Full-product/pixel-identical acceptance remains blocked; see design-qa.md."
+}

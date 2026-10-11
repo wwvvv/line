@@ -1,0 +1,84 @@
+[
+  {
+    "device": "desktop",
+    "scrollbar": {
+      "width": "6px",
+      "color": "rgb(113, 113, 122)",
+      "scrollbarWidth": "thin"
+    }
+  },
+  {
+    "asset": "slogan-desktop-dark.png",
+    "box": {
+      "x": 630,
+      "y": 502.390625,
+      "width": 180,
+      "height": 33.796875
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed decorative text rendered by the source; no font file copied."
+  },
+  {
+    "asset": "brand-dark.png",
+    "box": {
+      "x": 16,
+      "y": 17.59375,
+      "width": 87,
+      "height": 20.796875
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed brand reference image; private local reproduction only."
+  },
+  {
+    "asset": "slogan-desktop-light.png",
+    "box": {
+      "x": 630,
+      "y": 502.390625,
+      "width": 180,
+      "height": 33.796875
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed decorative text rendered by the source; no font file copied."
+  },
+  {
+    "asset": "brand-light.png",
+    "box": {
+      "x": 16,
+      "y": 17.59375,
+      "width": 87,
+      "height": 20.796875
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed brand reference image; private local reproduction only."
+  },
+  {
+    "device": "mobile",
+    "scrollbar": {
+      "width": "6px",
+      "color": "rgb(113, 113, 122)",
+      "scrollbarWidth": "thin"
+    }
+  },
+  {
+    "asset": "slogan-mobile-dark.png",
+    "box": {
+      "x": 125.5,
+      "y": 360,
+      "width": 139,
+      "height": 26
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed decorative text rendered by the source; no font file copied."
+  },
+  {
+    "asset": "slogan-mobile-light.png",
+    "box": {
+      "x": 125.5,
+      "y": 360,
+      "width": 139,
+      "height": 26
+    },
+    "source": "https://line.cece.com/",
+    "type": "Fixed decorative text rendered by the source; no font file copied."
+  }
+]

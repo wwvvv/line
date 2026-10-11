@@ -1,0 +1,50 @@
+.player-overlay { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / .402); backdrop-filter: blur(16px); }
+.player-panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 81; width: min(1100px,92vw); max-width: calc((90dvh - 88px) * 16 / 9); max-height: 90dvh; display: flex; flex-direction: column; outline: none; color: #fafafa; }
+.player-expanded { width: 96vw; max-width: calc((98dvh - 88px) * 16 / 9); max-height: 98dvh; }
+.player-topbar { height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+.player-heading { min-width: 0; display: flex; flex: 1; align-items: center; gap: 10px; }
+.player-title { font-size: 16px; font-weight: 600; line-height: 1.6; margin: 0; white-space: nowrap; }
+.player-author { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.6; }
+.player-author > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-divider { width: 1px; height: 14px; background: rgb(255 255 255 / .28); flex-shrink: 0; margin-right: 4px; }
+.player-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.player-actions { position: relative; display: flex; align-items: center; gap: 4px; }
+.player-icon-button { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.player-icon-button:hover { background: rgb(255 255 255 / .08); }
+.player-stage-wrap { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.player-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; background: #000; box-shadow: 0 24px 56px rgb(0 0 0 / .6); font-family: -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif; font-synthesis: weight style small-caps; }
+.player-background, .player-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player-image-button { display: block; position: absolute; transform: translate(-50%,-50%); padding: 0; background: transparent; border: 0; border-radius: 8px; }
+.player-image-button > img { width: 100%; height: auto; display: block; }
+.player-image-button > .player-image-hover { position: absolute; inset: 0; opacity: 0; }
+.player-image-button:hover:not(:disabled) > .player-image-hover { opacity: 1; filter: drop-shadow(0 0 calc(12px * var(--player-scale)) rgb(255 255 255 / .6)); }
+.player-image-button:active:not(:disabled) > .player-image-hover { opacity: 0; }
+.player-image-button > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(16px * var(--player-scale)); font-weight: 700; }
+.player-start { left: 13.7927%; top: 58.6343%; width: 18%; }
+.player-load { left: 13.7927%; top: 70.501%; width: 18%; }
+.player-load-screen { position: absolute; inset: 0; background: #0b0b10 url('/reference/player/load-background.webp') center / cover no-repeat; }
+.player-load-title { position: absolute; top: 20px; left: 0; width: 100%; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.6; margin: 0; }
+.player-load-back { position: absolute; top: 16px; left: 16px; font-size: 13px; line-height: 1.6; color: rgb(255 255 255 / .65); z-index: 2; }
+.player-save-preview { position: absolute; inset: 0 auto 0 0; width: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1.6; color: rgb(255 255 255 / .55); }
+.player-slot-group { position: absolute; left: 70.2231%; top: 48.0354%; width: 44%; display: flex; flex-direction: column; gap: 10px; transform: translate(-50%,-50%) scale(1.01); }
+.player-slot-grid { display: grid; grid-template-columns: repeat(2,47.727%); gap: calc(36px * var(--player-scale)); justify-content: center; }
+.player-slot { position: relative; padding: 0; display: block; cursor: default; }
+.player-slot img { display: block; width: 100%; height: auto; }
+.player-slot span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; opacity: .45; font-size: calc(13.84615px * var(--player-scale)); font-weight: 700; line-height: 1.6; }
+.player-pager { display: flex; align-items: center; justify-content: center; gap: 14px; color: rgb(255 255 255 / .75); font-size: calc(14px * var(--player-scale)); line-height: 1.6; white-space: nowrap; }
+.player-pager button { width: calc(48px * var(--player-scale)); flex-shrink: 0; }
+.player-pager img { width: 100%; display: block; }
+.player-pager-next img { transform: scaleX(-1); }
+.player-pager button:disabled { opacity: .35; cursor: default; }
+.player-load-cancel { left: 58.1827%; top: 84.303%; width: 15%; }
+.player-load-confirm { left: 82.1744%; top: 84.371%; width: 15%; opacity: .4; cursor: default; }
+.player-advance { left: 56.5%; top: 72.9%; width: 20%; }
+.player-sound { position: absolute; bottom: 12px; right: 12px; padding: 4px 12px; border: 1px solid #ffffff33; background: #0b0d12cc; border-radius: 20px; font-size: 12px; }
+.player-stats { flex-shrink: 0; min-height: 44px; display: flex; justify-content: center; align-items: center; gap: 24px; font-size: 14px; line-height: 1.6; color: #b3b3b3; }
+.player-stats > * { display: inline-flex; align-items: center; gap: 4px; }
+.player-more-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; width: 184px; padding: 4px; border: 1px solid #ffffff1a; border-radius: 10px; background: #14161c; box-shadow: 0 8px 32px #0008; }
+.player-more-menu > * { width: 100%; display: block; padding: 8px 10px; text-align: left; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+.player-more-menu > *:hover, .player-more-menu > *:focus { background: #242731; outline: none; }
+.player-pending, .player-media-error { position: absolute; inset: 0; background: #000a; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 12px; }
+.player-media-error button { text-decoration: underline; }
+@media (max-width: 640px) { .player-stats { gap: 8px; } }
