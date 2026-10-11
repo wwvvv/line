@@ -6,6 +6,7 @@ import { Icon } from './Icon';
 interface Props {
   page: Page;
   dark: boolean;
+  demoSignedIn?: boolean;
   navigate: (page: Page) => void;
   toggleTheme: () => void;
   login: () => void;
@@ -41,21 +42,21 @@ function LanguageMenu({ notify, upward = false }: { notify: Props['notify']; upw
   </div>;
 }
 
-export function Header({ page, dark, navigate, toggleTheme, login, contact, notify }: Props) {
+export function Header({ page, dark, demoSignedIn = false, navigate, toggleTheme, login, contact, notify }: Props) {
   const [drawer, setDrawer] = useState(false);
   const links = (mobile = false) => destinations.map(item => <a key={item.page} className={`${mobile ? 'drawer-tab' : 'nav-tab'} ${page === item.page ? 'active' : ''}`} href={item.page} aria-current={page === item.page ? 'page' : undefined} onClick={event => { event.preventDefault(); navigate(item.page); setDrawer(false); }}><Icon name={item.icon} size={mobile ? 20 : 14} /><span>{item.name}</span></a>);
   return <>
     <header className="portal-topbar">
       <div className="topbar-lead">
         <button className="icon-button mobile-menu" aria-label="打开导航菜单" onClick={() => setDrawer(true)}><Icon name="menu" /></button>
-        <a className="brand" href="/" aria-label="Storyline" onClick={event => { event.preventDefault(); navigate('/'); }} title="LINE 本地界面预览 · 非官方站点"><img className="brand-image theme-image-dark" src="/reference/brand-dark.png" alt="" width={87} height={22} /><img className="brand-image theme-image-light" src="/reference/brand-light.png" alt="" width={87} height={22} /></a>
+        <a className="brand" href="/" aria-label="Storyline" onClick={event => { event.preventDefault(); navigate('/'); }} title="LINE 本地界面预览 · 非官方站点"><img className="brand-image theme-image-dark" src="/reference/brand-dark.png" alt="" width={87} height={22} /><img className="brand-image theme-image-light" src="/reference/brand-light.png" alt="" width={87} height={22} /></a>{demoSignedIn && <span className="account-space-label">· 个人空间</span>}
       </div>
       <nav className="topbar-nav" aria-label="门户导航">{links()}</nav>
       <div className="topbar-actions">
         <LanguageMenu notify={notify} />
         <ThemeSwitch dark={dark} toggle={toggleTheme} />
         <button className="icon-button contact-trigger" aria-label="联系我们" onClick={contact}><Icon name="message-circle" size={14} /></button>
-        <button className="login-trigger" onClick={login}>登录</button>
+        {demoSignedIn ? <span className="local-demo-avatar" title="仅在本地演示登录后的 UI，不代表真实账号">创</span> : <button className="login-trigger" onClick={login}>登录</button>}
       </div>
     </header>
     <Dialog.Root open={drawer} onOpenChange={setDrawer}>

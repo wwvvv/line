@@ -22,6 +22,8 @@ function initialTheme(): boolean {
 export function App() {
   const [page, setPage] = useState<Page>(currentPage);
   const [dark, setDark] = useState(initialTheme);
+  // Explicit local-only visual fixture; never interpret real site cookies or tokens.
+  const demoSignedIn = new URLSearchParams(location.search).get('demo') === 'auth';
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState('视觉小说');
   const [modal, setModal] = useState<ModalName>(null);
@@ -40,7 +42,7 @@ export function App() {
     return () => { window.removeEventListener('popstate', onPopState); if (timer.current) clearTimeout(timer.current); };
   }, []);
   const notify = useCallback((message: string) => { if (timer.current) clearTimeout(timer.current); setNotice(message); timer.current = setTimeout(() => setNotice(''), 6000); }, []);
-  const navigate = (target: Page) => { if (target !== page || location.search) history.pushState(null, '', target); setPage(target); setModal(null); setSelectedWork(null); window.scrollTo(0, 0); };
+  const navigate = (target: Page) => { const next = demoSignedIn ? `${target}?demo=auth` : target; if (target !== page || location.search) history.pushState(null, '', next); setPage(target); setModal(null); setSelectedWork(null); window.scrollTo(0, 0); };
   const login = () => setModal('login');
   const close = () => setModal(null);
   const closeWork = () => {
@@ -61,8 +63,8 @@ export function App() {
   };
   const selected = works.find(work => work.id === selectedWork);
   return <div className="portal-shell">
-    <Header page={page} dark={dark} navigate={navigate} toggleTheme={() => setDark(!dark)} login={login} contact={() => setModal('contact')} notify={notify} />
-    {page === '/' ? <Home prompt={prompt} setPrompt={setPrompt} mode={mode} setMode={setMode} login={login} fullscreen={() => setModal('prompt')} openWork={openWork} notify={notify} /> : page === '/projects' ? <Projects login={login} /> : <Assets login={login} />}
+    <Header page={page} dark={dark} demoSignedIn={demoSignedIn} navigate={navigate} toggleTheme={() => setDark(!dark)} login={login} contact={() => setModal('contact')} notify={notify} />
+    {page === '/' ? <Home prompt={prompt} setPrompt={setPrompt} mode={mode} setMode={setMode} login={login} fullscreen={() => setModal('prompt')} openWork={openWork} notify={notify} /> : page === '/projects' ? <Projects login={login} demoSignedIn={demoSignedIn} notify={notify} /> : <Assets login={login} />}
     {selected && <Player key={selected.id} work={selected} overlayOpen={modal !== null} close={closeWork} login={login} notify={notify} returnFocus={() => { if (workTrigger.current?.isConnected) workTrigger.current.focus(); }} />}
     <Dialogs modal={modal} close={close} prompt={prompt} setPrompt={setPrompt} login={login} notify={notify} />
     {notice && <div className="toast" role="status"><span>{notice}</span><button aria-label="关闭提示" onClick={() => setNotice('')}><Icon name="x" size={14} /></button></div>}

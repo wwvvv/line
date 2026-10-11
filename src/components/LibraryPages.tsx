@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { CreateProjectDialog } from './CreateProjectDialog';
 
-export function Projects({ login }: { login: () => void }) {
+export function Projects({ login, demoSignedIn = false, notify = () => {} }: { login: () => void; demoSignedIn?: boolean; notify?: (message: string) => void }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('最近更新');
-  return <main className="projects-page">
+  const [createOpen, setCreateOpen] = useState(false);
+  const newProject = () => demoSignedIn ? setCreateOpen(true) : login();
+  return <><main className="projects-page">
     <div className="projects-actions"><input className="projects-search" placeholder="搜索项目名称…" aria-label="搜索项目名称" value={search} onChange={event => setSearch(event.target.value)} /><select className="project-sort" aria-label="排序" value={sort} onChange={event => setSort(event.target.value)}>{['最近更新', '最早更新', '名称 A→Z', '名称 Z→A'].map(option => <option key={option}>{option}</option>)}</select></div>
-    <section className="projects-empty"><Icon name="folder" size={48} /><h2>还没有项目</h2><p>新建一个项目，开始你的第一段创作</p><div className="projects-empty-actions"><button className="pill-primary" onClick={login}>新建项目</button></div></section>
-  </main>;
+    <section className="projects-empty"><Icon name="folder" size={48} /><h2>还没有项目</h2><p>新建一个项目，开始你的第一段创作</p><div className="projects-empty-actions"><button className="pill-primary" onClick={newProject}>新建项目</button></div></section>
+  </main>
+  {demoSignedIn && <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} onPreviewSubmit={() => notify('本地演示：表单已校验。暂不创建在线项目或进入尚未采集的创作画布。')} />}
+  </>;
 }
 
 export function Assets({ login }: { login: () => void }) {
