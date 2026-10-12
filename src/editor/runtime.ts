@@ -72,6 +72,9 @@ export function applyOperations(values: RuntimeValues, operations: VariableOpera
 }
 
 export function outgoing(chapter: ChapterModel, id: string): Edge[] {
+  const source = chapter.nodes.find(node => node.id === id);
+  // Chapter exits and endings cannot advance along same-chapter edges.
+  if (!source || source.data.kind === 'exit' || source.data.kind === 'ending') return [];
   return chapter.edges.filter(edge => edge.source === id && chapter.nodes.some(node => node.id === edge.target));
 }
 
@@ -114,6 +117,50 @@ export function followTarget(state: PlayState, chapter: ChapterModel, targetId: 
   const current = chapter.nodes.find(n => n.id === state.nodeId);
   if (!current?.data.functionButtons.some(button => button.targetId === targetId)) return { ...state, message: '功能按钮尚未设置有效的跳转目标。' };
   return enterNode(chapter, targetId, applyOperations(state.values, operations, definitions), definitions, state.steps);
+}
+
+
+/**
+ * Chapter-to-chapter transition is a standalone local simulation, not a claim
+ * about Storyline's unpublished server-side runtime semantics. Exit cards are
+ * terminal inside their own React Flow graph; their target is another chapter.
+ */
+export function chapterExitDestination(state: PlayState, chapters: ChapterModel[]): ChapterModel | undefined {
+  const source = chapters.find(ch => ch.id === state.chapterId);
+  const node = source?.nodes.find(n => n.id === state.nodeId);
+  if (node?.data.kind !== 'exit' || !node.data.exitTargetChapterId ||
+    node.data.exitTargetChapterId === state.chapterId) return undefined;
+  return chapters.find(ch => ch.id === node.data.exitTargetChapterId);
+}
+
+export function advanceChapter(
+  state: PlayState, chapters: ChapterModel[], definitions: VariableModel[],
+): PlayState {
+  const source = chapters.find(ch => ch.id === state.chapterId);
+  const current = source?.nodes.find(n => n.id === state.nodeId);
+  if (!current || current.data.kind !== 'exit') {
+    return { ...state, message: '当前节点不是章节出口。' };
+  }
+  if (!current.data.exitTargetChapterId) {
+    return { ...state, message: '出口尚未设置目标章节，请返回剧情树设置。' };
+  }
+  if (current.data.exitTargetChapterId === source?.id) {
+    return { ...state, message: '章节出口必须指向另一个章节。' };
+  }
+  const destination = chapterExitDestination(state, chapters);
+  if (!destination) return { ...state, message: '目标章节不存在，请重新选择出口目标章节。' };
+  const root = destination.nodes.find(node => node.data.kind === 'chapter');
+  if (!root) return { ...state, message: '目标章节尚未创建入口节点。' };
+
+  // Choice effects and target-root edge effects are applied only after a valid
+  // entry edge exists, so an incomplete chapter can never change game state.
+  const afterChoice = applyOperations(state.values, current.data.choiceActions, definitions);
+  const entrance = edgesForState(destination, root.id, afterChoice, definitions).find(option => option.unlocked);
+  if (!entrance) return { ...state, message: '目标章节入口尚未连接可进入的剧情节点。' };
+  const afterEdge = applyOperations(
+    afterChoice, (entrance.edge.data as StoryEdgeData | undefined)?.operations, definitions,
+  );
+  return enterNode(destination, entrance.edge.target, afterEdge, definitions, state.steps);
 }
 
 export function currentPreviewNode(chapter: ChapterModel | undefined, state: PlayState): StudioNode | undefined {

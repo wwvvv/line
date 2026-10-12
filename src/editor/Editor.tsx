@@ -147,7 +147,7 @@ export function Editor() {
       if (ch.id !== d.activeChapterId) return ch;
       const source = ch.nodes.find(n => n.id === connection.source);
       const target = ch.nodes.find(n => n.id === connection.target);
-      if (!source || !target || target.data.kind === 'chapter' || source.data.kind === 'ending' || ch.edges.some(e => e.source === connection.source && e.target === connection.target)) return ch;
+      if (!source || !target || target.data.kind === 'chapter' || source.data.kind === 'ending' || source.data.kind === 'exit' || ch.edges.some(e => e.source === connection.source && e.target === connection.target)) return ch;
       return { ...ch, edges: addEdge({ ...connection, id: nextId('edge'), type: 'smoothstep', data: {}, style: { stroke: '#777683', strokeWidth: 1.8 } }, ch.edges) };
     }) }), 'connect');
   }, [commit, notify]);
@@ -260,7 +260,7 @@ export function Editor() {
         {activeChapter ? <div className="studio-story-canvas">
           <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={selectStoryNode} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
         </div> : <div className="studio-empty-story">暂无章节 · 上方新建章节后开始</div>}
-        {selected && selected.data.kind !== 'function' && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
+        {selected && selected.data.kind !== 'function' && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} chapters={chapters} currentChapterId={activeChapter.id} onNavigateChapter={chapterId => { commit(d => ({ ...d, activeChapterId: chapterId }), 'navigate-exit-target'); setSelectedNodeId(null); setSelectedEdgeId(null); }} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
         {selectedEdge && activeChapter && <EdgeInspector key={selectedEdge.id} edge={selectedEdge} nodes={activeChapter.nodes} variables={variables} onChange={patch => onEdgeDataChange(selectedEdge.id, patch)} onDelete={() => deleteConnection(selectedEdge.id)} onClose={() => setSelectedEdgeId(null)}/>}
         {editingFunctionNode && activeChapter && <FunctionStageEditor key={editingFunctionNode.id}
           node={editingFunctionNode} otherNodes={activeChapter.nodes} variables={variables}

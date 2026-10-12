@@ -38,6 +38,8 @@ export interface StudioNodeData extends Record<string, unknown> {
   dialogues: DialogueLine[];
   effects: string[];
   next: string;
+  /** Independent local simulation: destination chapter chosen on an exit node. */
+  exitTargetChapterId: string;
   background: string;
   entryActions: VariableOperation[];
   choiceActions: VariableOperation[];
@@ -70,7 +72,7 @@ export const nodeKindMeta: Record<NodeKind, { title: string; description: string
 export const newNodeKinds: NodeKind[] = ['base', 'video', 'function', 'exit', 'ending'];
 
 function blankData(kind: NodeKind, title: string): StudioNodeData {
-  return { kind, title, outline: '', scene: '', transition: '无', dialogues: [], effects: [], next: '', background: '', entryActions: [], choiceActions: [], videoSkip: false, videoAutoAdvance: false, videoName: '', videoUrl: '', functionButtons: [], counters: [] };
+  return { kind, title, outline: '', scene: '', transition: '无', dialogues: [], effects: [], next: '', exitTargetChapterId: '', background: '', entryActions: [], choiceActions: [], videoSkip: false, videoAutoAdvance: false, videoName: '', videoUrl: '', functionButtons: [], counters: [] };
 }
 
 export function createChapter(index: number): ChapterModel {

@@ -59,6 +59,8 @@ function normalizeNodeData(input: unknown): StudioNodeData | null {
     dialogues,
     effects,
     next: boundedText(input.next, 120),
+    // Retain legacy drafts (v0.4/v0.5/v0.6) which did not have chapter targets.
+    exitTargetChapterId: boundedText(input.exitTargetChapterId, 120),
     background: boundedText(input.background, 100),
     entryActions,
     choiceActions: Array.isArray(input.choiceActions) ? input.choiceActions.filter(object).slice(0, 80).map(op => ({

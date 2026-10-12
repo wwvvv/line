@@ -322,6 +322,16 @@
 .studio-local-preview-choices { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px auto 0; }
 .studio-local-preview-choices button,.studio-local-function-actions button { padding:8px 18px; border:1px solid #5b5664; border-radius:18px; background:#2b2933; }
 .studio-local-preview-choices button:disabled,.studio-local-function-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.studio-local-preview-next:disabled { opacity:.45; cursor:not-allowed; }
+.studio-local-exit-summary { text-align:center; max-width:470px; padding:18px 20px; border:1px solid #474158; border-radius:10px; background:#211c2d80; }
+.studio-local-exit-summary strong { color:#d2b9fa; font-size:14px; }
+.studio-local-exit-summary p { font-size:12px; color:#bdb7c9; margin-top:6px; }
+.studio-exit-settings,.studio-ending-settings { padding:13px; border:1px solid #38323d; border-radius:9px; background:#16141b; }
+.studio-exit-settings p,.studio-ending-settings p { color:#a9a2b7; font-size:12px; line-height:1.65; }
+.studio-kind-exit { border-left:3px solid #9b74dd; }
+.studio-kind-ending { border-left:3px solid #d39567; }
+.studio-kind-indicator.exit { background:#43315e; color:#dcbefa; }
+.studio-kind-indicator.ending { background:#503a31; color:#ffd0b3; }
 .studio-local-preview-end,.studio-local-preview-ending { color:#aaa4b0; text-align:center; }
 .studio-local-preview-placeholder { display:flex; align-items:center; flex-direction:column; color:#9f9eaa; }
 .studio-local-preview-video { display:flex; flex-direction:column; align-items:center; gap:5px; }

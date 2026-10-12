@@ -23,11 +23,12 @@ function PlotCard({ data, selected }: NodeProps) {
   const model = data as StudioNodeData;
   return <div className={'studio-node-card studio-plot-card studio-kind-' + model.kind + ' ' + (selected ? 'selected' : '')} data-testid={'studio-node-' + model.kind}>
     <Handle type="target" position={Position.Left} id="in" className="studio-handle" />
-    <h4>{model.kind === 'video' && <span className="studio-kind-indicator video">视</span>}{model.kind === 'function' && <span className="studio-kind-indicator function">功能</span>}{model.title}</h4>
+    <h4>{model.kind === 'video' && <span className="studio-kind-indicator video">视</span>}{model.kind === 'function' && <span className="studio-kind-indicator function">功能</span>}{model.kind === 'exit' && <span className="studio-kind-indicator exit">出口</span>}{model.kind === 'ending' && <span className="studio-kind-indicator ending">结局</span>}{model.title}</h4>
     {model.outline && <p>{model.outline}</p>}
     {model.kind === 'function' && <small>{model.functionButtons.length} 按钮 · {model.counters.length} 计数器</small>}
-    {(model.kind === 'exit' || model.kind === 'ending') && <small>{nodeKindMeta[model.kind].title}</small>}
-    <Handle type="source" position={Position.Right} id="out" className="studio-handle" />
+    {model.kind === 'exit' && <small>{model.exitTargetChapterId ? '目标章节已配置' : '目标章节待设置'}</small>}
+    {model.kind === 'ending' && <small>终止剧情</small>}
+    {model.kind !== 'exit' && model.kind !== 'ending' && <Handle type="source" position={Position.Right} id="out" className="studio-handle" />}
   </div>;
 }
 

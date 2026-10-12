@@ -1,12 +1,15 @@
 import { useRef } from 'react';
 import { Icon } from '../components/Icon';
 import { nextId, nodeKindMeta } from './model';
-import type { SceneModel, StudioNode, StudioNodeData, VariableModel } from './model';
+import type { ChapterModel, SceneModel, StudioNode, StudioNodeData, VariableModel } from './model';
 import { VariableOperationEditor } from './VariableOperationEditor';
 
 interface Props {
   node: StudioNode;
   nodes: StudioNode[];
+  chapters: ChapterModel[];
+  currentChapterId: string;
+  onNavigateChapter: (chapterId: string) => void;
   scenes: SceneModel[];
   variables: VariableModel[];
   onChange: (patch: Partial<StudioNodeData>) => void;
@@ -18,7 +21,7 @@ interface Props {
   notify: (message: string) => void;
 }
 
-export function StudioInspector({ node, nodes, scenes, variables, onChange, onLink, onVideoFile, onClose, onPreview, onDelete, notify }: Props) {
+export function StudioInspector({ node, nodes, chapters, currentChapterId, onNavigateChapter, scenes, variables, onChange, onLink, onVideoFile, onClose, onPreview, onDelete, notify }: Props) {
   const data = node.data;
   const title = nodeKindMeta[data.kind].title;
   const videoPicker = useRef<HTMLInputElement>(null);
@@ -96,12 +99,30 @@ export function StudioInspector({ node, nodes, scenes, variables, onChange, onLi
 
       <VariableOperationEditor title="进入时执行" variables={variables} operations={data.entryActions} onChange={entryActions => onChange({ entryActions })}/>
       <VariableOperationEditor title="选择后效果" variables={variables} operations={data.choiceActions} onChange={choiceActions => onChange({ choiceActions })}/>
-      <label className="studio-field">
+      {data.kind === 'exit' && <section className="studio-field studio-exit-settings">
+        <strong>章节出口设置</strong>
+        <p>此节点结束当前章节。选择下一个章节后，本地预览可以从目标章节的入口连线继续。</p>
+        <label className="studio-field"><span>目标章节</span>
+          <select aria-label="出口目标章节" value={data.exitTargetChapterId} onChange={e => onChange({ exitTargetChapterId: e.target.value })}>
+            <option value="">未设置目标章节</option>
+            {chapters.filter(ch => ch.id !== currentChapterId).map(ch => <option key={ch.id} value={ch.id}>{ch.title}</option>)}
+          </select>
+        </label>
+        {data.exitTargetChapterId && chapters.some(ch => ch.id === data.exitTargetChapterId && ch.id !== currentChapterId) &&
+          <button className="studio-add-muted" onClick={() => onNavigateChapter(data.exitTargetChapterId)}>查看目标章节 →</button>}
+        {chapters.length < 2 && <small>至少需要两个章节。可先关闭属性面板，在顶部创建新章节。</small>}
+        <small>仅为独立的本地跨章节模拟，原站连接语义尚未逐项验证。</small>
+      </section>}
+      {data.kind === 'ending' && <section className="studio-field studio-ending-settings">
+        <strong>结局设置</strong>
+        <p>进入结局节点后，本地剧情会终止，不再允许从结局继续向后连线。可以通过上方标题与大纲描述结局。</p>
+      </section>}
+      {data.kind !== 'exit' && data.kind !== 'ending' && <label className="studio-field">
         <span>{data.kind === 'video' ? '后续节点' : '去往'}</span>
         <select aria-label="后续节点" value={data.next} onChange={e => onLink(e.target.value)}>
           <option value="">未设置 · 播完不跳转</option>{linkOptions.map(item => <option key={item.id} value={item.id}>{item.data.title}</option>)}
         </select>
-      </label>
+      </label>}
       <button className="studio-inspector-delete" onClick={onDelete}>删除节点</button>
       <button className="studio-inspector-save" onClick={() => notify('已记录本地修改；草稿将自动保存到此浏览器，不会同步原站。')}>保存</button>
       <p className="studio-note">独立本地编辑器，不调用原站生成、素材、发布或付费接口。</p>

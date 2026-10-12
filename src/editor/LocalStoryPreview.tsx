@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { Edge } from '@xyflow/react';
 import { Icon } from '../components/Icon';
-import { beginPreview, currentPreviewNode, edgesForState, followEdge, followTarget, applyOperations } from './runtime';
+import { beginPreview, currentPreviewNode, edgesForState, followEdge, followTarget, applyOperations, advanceChapter, chapterExitDestination } from './runtime';
 import type { PlayState } from './runtime';
 import type { ChapterModel, StudioNode, VariableModel } from './model';
 
@@ -18,12 +18,18 @@ export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const chapter = chapters.find(ch => ch.id === state.chapterId);
   const current = currentPreviewNode(chapter, state);
+  const exitDestination = current?.data.kind === 'exit' ? chapterExitDestination(state, chapters) : undefined;
   const lines = current?.data.dialogues.filter(line => line.text.trim()) ?? [];
   const reading = current?.data.kind === 'base' && dialogueIndex < Math.max(0, lines.length - 1);
   const options = useMemo(() => chapter && current ? edgesForState(chapter, current.id, state.values, variables) : [], [chapter, current, state.values, variables]);
 
   function transition(next: PlayState) {
     if (next === state) return;
+    // A failed chapter entry or locked branch is a status update, not a game step.
+    if (next.chapterId === state.chapterId && next.nodeId === state.nodeId && next.steps === state.steps) {
+      setState(next);
+      return;
+    }
     setHistory(old => [...old, state].slice(-80));
     setState(next);
     setDialogueIndex(0);
@@ -68,8 +74,17 @@ export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
               {current.data.functionButtons.map(button => <button key={button.id} disabled={!button.targetId || !chapter?.nodes.some(n => n.id === button.targetId)} onClick={() => takeButton(button)}>{button.label || '未命名按钮'}</button>)}
             </div>}
             {current.data.kind === 'ending' && <p className="studio-local-preview-ending">本地模拟结局 · 可以重新开始或退出预览。</p>}
+            {current.data.kind === 'exit' && <div className="studio-local-exit-summary" data-testid="studio-local-chapter-exit">
+              <strong>章节出口</strong>
+              <p>{exitDestination ? '当前章节已结束，目标章节：' + exitDestination.title :
+                current.data.exitTargetChapterId ? '目标章节已失效，请回到剧情树重新选择。' : '未配置目标章节，请先在剧情树中设置。'}</p>
+            </div>}
             {reading ? <button className="studio-local-preview-next" onClick={() => setDialogueIndex(x => x + 1)}>下一句 →</button> :
               current.data.kind === 'ending' ? <button className="studio-local-preview-next" onClick={startOver}>重新开始</button> :
+              current.data.kind === 'exit' ? <button className="studio-local-preview-next" data-testid="studio-local-advance-chapter"
+                disabled={!exitDestination} onClick={() => transition(advanceChapter(state, chapters, variables))}>
+                {exitDestination ? '进入 ' + exitDestination.title : '目标章节未设置'}
+              </button> :
               <div className="studio-local-preview-choices">
                 {options.length ? options.map(({edge,unlocked,target}) => <button key={edge.id} disabled={!unlocked} onClick={() => takeEdge(edge)} data-testid="studio-local-choice" aria-label={unlocked ? '前往 ' + target.data.title : '锁定 ' + target.data.title}>
                   {unlocked ? '→' : '🔒'} {(edge.data?.label as string | undefined) || target.data.title}
