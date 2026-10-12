@@ -52,8 +52,10 @@ test('chapter creation, node kinds and inspector edit persist through tabs in cu
   await expect(page.getByTestId('studio-node-function')).toBeVisible();
   // Later nodes on the source site appear detached; only the first node is auto-connected.
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
-  // The real inspector is a right-side overlay, so close it before toolbar interaction.
-  await page.getByRole('button', { name: '关闭节点属性' }).click();
+  // The observed function node uses a full visual editor instead of a right inspector.
+  const functionDialog = page.getByRole('dialog', { name: '编辑功能节点' });
+  await expect(functionDialog).toBeVisible();
+  await functionDialog.getByRole('button', { name: '保存并关闭' }).click();
   await page.getByRole('button', { name: '整理布局' }).click();
   await page.getByRole('button', { name: '新章节' }).click();
   await expect(page.getByTestId('studio-chapter-card')).toHaveCount(1);

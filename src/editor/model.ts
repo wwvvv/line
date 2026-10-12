@@ -10,7 +10,23 @@ export type VariableScope = 'story' | 'global';
 export type ConditionOperator = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte';
 export interface BranchCondition { variableKey: string; operator: ConditionOperator; value: string }
 export interface VariableOperation { variableKey: string; operator: 'set' | 'add' | 'subtract' | 'toggle'; value: string }
-export interface FunctionButton { id: string; label: string; targetId: string; operations: VariableOperation[] }
+export interface FunctionElementLayout {
+  x: number; y: number; width: number; height: number;
+  fill: string; textColor: string; fontSize: number;
+  shadow: boolean; outline: boolean; bold: boolean;
+  align: 'left' | 'center' | 'right';
+}
+export interface FunctionButton { id: string; label: string; targetId: string; operations: VariableOperation[]; visual?: FunctionElementLayout }
+export interface FunctionCounterVisual {
+  id: string; variableKey: string; label: string; format: string;
+  x: number; y: number; fontSize: number; textColor: string; transparent: boolean;
+}
+export interface FunctionTextVisual { id: string; content: string; x: number; y: number; fontSize: number; color: string }
+export interface FunctionMediaVisual { id: string; kind: 'image' | 'video'; x: number; y: number }
+export interface FunctionStage {
+  backgroundColor: string; transition: string; showBackButton: boolean;
+  counters: FunctionCounterVisual[]; texts: FunctionTextVisual[]; media: FunctionMediaVisual[];
+}
 export interface StoryEdgeData extends Record<string, unknown> { condition?: BranchCondition; operations?: VariableOperation[]; label?: string }
 export interface DialogueLine { id: string; speaker: string; text: string }
 export interface StudioNodeData extends Record<string, unknown> {
@@ -30,6 +46,7 @@ export interface StudioNodeData extends Record<string, unknown> {
   videoName: string;
   videoUrl: string;
   functionButtons: FunctionButton[];
+  functionStage?: FunctionStage;
   counters: string[];
 }
 export type StudioNode = Node<StudioNodeData>;

@@ -100,12 +100,15 @@ test('video and function nodes expose the captured independent controls', async 
   await inspector.getByRole('button', { name: '关闭节点属性' }).click();
   await page.getByRole('button', { name: '新建节点' }).click();
   await page.getByRole('menuitem', { name: /添加功能节点/ }).click();
-  await expect(inspector).toContainText('编辑功能节点');
-  await inspector.getByRole('button', { name: '添加按钮' }).click();
-  await inspector.getByRole('textbox', { name: '功能按钮名称 1' }).fill('检查状态');
-  await inspector.getByRole('button', { name: '添加计数器' }).click();
-  await expect(page.getByTestId('studio-node-function')).toContainText('1 按钮 · 1 计数器');
+  const functionDialog = page.getByRole('dialog', { name: '编辑功能节点' });
+  await expect(functionDialog).toBeVisible();
+  await functionDialog.getByRole('button', { name: /添加按钮/ }).click();
+  await functionDialog.getByRole('textbox', { name: '功能按钮名称' }).fill('检查状态');
+  await functionDialog.getByRole('button', { name: '添加计数器' }).click();
+  await expect(functionDialog.getByTestId('function-stage-button')).toContainText('检查状态');
   await capture(page, info.project.name, 'function-inspector');
+  await functionDialog.getByRole('button', { name: '保存并关闭' }).click();
+  await expect(page.getByTestId('studio-node-function')).toContainText('1 按钮 · 1 计数器');
 });
 
 

@@ -4,6 +4,7 @@ import type { Connection, Edge, EdgeChange, NodeChange } from '@xyflow/react';
 import { Icon } from '../components/Icon';
 import { StoryCanvas } from './StoryCanvas';
 import { StudioInspector } from './StudioInspector';
+import { FunctionStageEditor } from './FunctionStageEditor';
 import { EdgeInspector } from './EdgeInspector';
 import { VariableDialog } from './VariableDialog';
 import { LocalStoryPreview } from './LocalStoryPreview';
@@ -41,6 +42,7 @@ export function Editor() {
   const { doc, commit, undo, redo, replaceDocument, canUndo, canRedo } = useStudioDocument();
   const { chapters, activeChapterId, variables, characters, scenes, writingNotes } = doc;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [functionEditorId, setFunctionEditorId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [nodeMenuOpen, setNodeMenuOpen] = useState(false);
   const [variableOpen, setVariableOpen] = useState(false);
@@ -90,6 +92,12 @@ export function Editor() {
 
   const activeChapter = chapters.find(chapter => chapter.id === activeChapterId) || null;
   const selected = activeChapter?.nodes.find(item => item.id === selectedNodeId);
+  const editingFunctionNode = activeChapter?.nodes.find(item => item.id === functionEditorId && item.data.kind === 'function');
+  function selectStoryNode(id: string | null) {
+    setSelectedNodeId(id);
+    if (id && activeChapter?.nodes.find(item => item.id === id)?.data.kind === 'function') setFunctionEditorId(id);
+    else if (!id) setFunctionEditorId(null);
+  }
   const selectedEdge = activeChapter?.edges.find(item => item.id === selectedEdgeId);
 
   function createNewChapter() {
@@ -109,6 +117,7 @@ export function Editor() {
       return { ...ch, nodes: [...ch.nodes, item], edges };
     }) }));
     setSelectedNodeId(item.id); setSelectedEdgeId(null); setNodeMenuOpen(false);
+    if (kind === 'function') setFunctionEditorId(item.id);
   }
 
   const updateNode = useCallback((id: string, patch: Partial<StudioNodeData>) => {
@@ -249,10 +258,16 @@ export function Editor() {
           <span className="studio-story-count">{activeChapter ? activeChapter.title + ' · ' + Math.max(0, activeChapter.nodes.length-1) + ' 节点' : '（暂无章节）'}</span>
         </div>
         {activeChapter ? <div className="studio-story-canvas">
-          <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={setSelectedNodeId} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
+          <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={selectStoryNode} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
         </div> : <div className="studio-empty-story">暂无章节 · 上方新建章节后开始</div>}
-        {selected && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
+        {selected && selected.data.kind !== 'function' && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
         {selectedEdge && activeChapter && <EdgeInspector key={selectedEdge.id} edge={selectedEdge} nodes={activeChapter.nodes} variables={variables} onChange={patch => onEdgeDataChange(selectedEdge.id, patch)} onDelete={() => deleteConnection(selectedEdge.id)} onClose={() => setSelectedEdgeId(null)}/>}
+        {editingFunctionNode && activeChapter && <FunctionStageEditor key={editingFunctionNode.id}
+          node={editingFunctionNode} otherNodes={activeChapter.nodes} variables={variables}
+          onSave={patch => updateNode(editingFunctionNode.id, patch)}
+          onClose={() => { setFunctionEditorId(null); setSelectedNodeId(null); }}
+          onDelete={() => { deleteStoryNode(editingFunctionNode.id); setFunctionEditorId(null); }}
+          onPreview={() => setGlobalPreview(true)} notify={notify}/>}
       </section>}
       {/* Keep non-graph workspaces mounted when tabs switch; draft settings must not be lost. */}
       <div className="studio-pane" style={{ display: tab === 'writing' ? 'flex' : 'none' }}>

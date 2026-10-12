@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChapterModel, CharacterModel, SceneModel, StudioNodeData, VariableModel } from './model';
 import type { WritingNotes } from './WritingStudio';
 import { isSafeVariableKey } from './variableIntegrity';
+import { normalizeFunctionStage, normalizeFunctionButtonVisual } from './functionStageModel';
 
 export interface StudioDocument {
   chapters: ChapterModel[];
@@ -47,6 +48,7 @@ function normalizeNodeData(input: unknown): StudioNodeData | null {
       operator: ['set','add','subtract','toggle'].includes(String(op.operator)) ? op.operator as 'set' | 'add' | 'subtract' | 'toggle' : 'set',
       value: boundedText(op.value, 120),
     })) : [],
+    ...(b.visual ? { visual: normalizeFunctionButtonVisual(b.visual, i) } : {}),
   })) : [];
   return {
     kind: kind as StudioNodeData['kind'],
@@ -70,6 +72,7 @@ function normalizeNodeData(input: unknown): StudioNodeData | null {
     videoUrl: '',
     functionButtons,
     counters: Array.isArray(input.counters) ? input.counters.filter(x => typeof x === 'string').slice(0, 30) : [],
+    ...(kind === 'function' ? { functionStage: normalizeFunctionStage(input.functionStage, Array.isArray(input.counters) ? input.counters.filter(x => typeof x === 'string').slice(0, 30) : []) } : {}),
   };
 }
 

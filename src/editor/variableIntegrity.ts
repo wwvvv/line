@@ -22,6 +22,9 @@ export function variableReferenceCount(doc: StudioDocument, key: string): number
       countOps(node.data.entryActions);
       countOps(node.data.choiceActions);
       for (const button of node.data.functionButtons) countOps(button.operations);
+      for (const counter of node.data.functionStage?.counters || []) {
+        if (counter.variableKey === key) count++;
+      }
     }
     for (const edge of chapter.edges) {
       const data = edge.data as StoryEdgeData | undefined;
@@ -59,6 +62,11 @@ export function renameVariableKey(doc: StudioDocument, variableId: string, nextK
             ...button,
             operations: rewriteOperations(button.operations, oldKey, nextKey),
           })),
+          ...(node.data.functionStage ? { functionStage: {
+            ...node.data.functionStage,
+            counters: node.data.functionStage.counters.map(counter => counter.variableKey === oldKey ?
+              { ...counter, variableKey: nextKey } : counter),
+          } } : {}),
         },
       })),
       edges: ch.edges.map(edge => {
@@ -102,6 +110,11 @@ export function deleteVariableAndReferences(doc: StudioDocument, variableId: str
             ...button,
             operations: rewriteOperations(button.operations, key, null),
           })),
+          ...(node.data.functionStage ? { functionStage: {
+            ...node.data.functionStage,
+            counters: node.data.functionStage.counters.map(counter => counter.variableKey === key ?
+              { ...counter, variableKey: '' } : counter),
+          } } : {}),
         },
       })),
       edges: ch.edges.map(edge => {
