@@ -5,6 +5,13 @@ export type NodeKind = 'chapter' | 'base' | 'video' | 'function' | 'exit' | 'end
 export type WritingTab = 'outline' | 'characters' | 'scenes' | 'nodes';
 export type ScreenTab = 'intro' | 'title' | 'game' | 'menu' | 'save';
 
+export type VariableType = 'boolean' | 'number' | 'text';
+export type VariableScope = 'story' | 'global';
+export type ConditionOperator = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte';
+export interface BranchCondition { variableKey: string; operator: ConditionOperator; value: string }
+export interface VariableOperation { variableKey: string; operator: 'set' | 'add' | 'subtract' | 'toggle'; value: string }
+export interface FunctionButton { id: string; label: string; targetId: string; operations: VariableOperation[] }
+export interface StoryEdgeData extends Record<string, unknown> { condition?: BranchCondition; operations?: VariableOperation[]; label?: string }
 export interface DialogueLine { id: string; speaker: string; text: string }
 export interface StudioNodeData extends Record<string, unknown> {
   kind: NodeKind;
@@ -16,10 +23,18 @@ export interface StudioNodeData extends Record<string, unknown> {
   effects: string[];
   next: string;
   background: string;
+  entryActions: VariableOperation[];
+  choiceActions: VariableOperation[];
+  videoSkip: boolean;
+  videoAutoAdvance: boolean;
+  videoName: string;
+  videoUrl: string;
+  functionButtons: FunctionButton[];
+  counters: string[];
 }
 export type StudioNode = Node<StudioNodeData>;
 export interface ChapterModel { id: string; title: string; nodes: StudioNode[]; edges: Edge[] }
-export interface VariableModel { id: string; name: string; type: 'number' | 'boolean' | 'text'; value: string }
+export interface VariableModel { id: string; name: string; key: string; scope: VariableScope; type: VariableType; value: string }
 export interface CharacterModel { id: string; name: string; description: string }
 export interface SceneModel { id: string; name: string; description: string }
 
@@ -38,7 +53,7 @@ export const nodeKindMeta: Record<NodeKind, { title: string; description: string
 export const newNodeKinds: NodeKind[] = ['base', 'video', 'function', 'exit', 'ending'];
 
 function blankData(kind: NodeKind, title: string): StudioNodeData {
-  return { kind, title, outline: '', scene: '', transition: '无', dialogues: [], effects: [], next: '', background: '' };
+  return { kind, title, outline: '', scene: '', transition: '无', dialogues: [], effects: [], next: '', background: '', entryActions: [], choiceActions: [], videoSkip: false, videoAutoAdvance: false, videoName: '', videoUrl: '', functionButtons: [], counters: [] };
 }
 
 export function createChapter(index: number): ChapterModel {
@@ -54,7 +69,7 @@ export function createChapter(index: number): ChapterModel {
 export function createStoryNode(kind: NodeKind, index: number): StudioNode {
   const label = kind === 'base' ? '（基础节点：待写）' :
     kind === 'video' ? '（视频节点：待添加）' :
-    kind === 'function' ? '（功能节点：待设置）' :
+    kind === 'function' ? '（功能节点：待写）' :
     kind === 'exit' ? '（章节出口：待连接）' : '（结局：待写）';
   return { id: nextId(kind), type: 'story', position: { x: 450 + Math.max(0, index - 1) * 330, y: 250 }, data: blankData(kind, label) };
 }

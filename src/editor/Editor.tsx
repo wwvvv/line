@@ -4,12 +4,15 @@ import type { Connection, Edge, EdgeChange, NodeChange } from '@xyflow/react';
 import { Icon } from '../components/Icon';
 import { StoryCanvas } from './StoryCanvas';
 import { StudioInspector } from './StudioInspector';
+import { EdgeInspector } from './EdgeInspector';
+import { VariableDialog } from './VariableDialog';
+import { LocalStoryPreview } from './LocalStoryPreview';
 import { WritingStudio } from './WritingStudio';
-import type { WritingNotes } from './WritingStudio';
 import { VisualCanvas } from './VisualCanvas';
 import { UiSettings } from './UiSettings';
+import { useStudioDocument, saveLocalDocument } from './studioDocument';
 import { createChapter, createStoryNode, editorTabFromUrl, newNodeKinds, nextId, nodeKindMeta } from './model';
-import type { ChapterModel, CharacterModel, NodeKind, SceneModel, StudioNode, StudioNodeData, StudioTab, VariableModel } from './model';
+import type { NodeKind, StudioNode, StudioNodeData, StudioTab, StoryEdgeData } from './model';
 import './studio.css';
 
 const topTabs: { id: StudioTab; name: string }[] = [
@@ -31,43 +34,29 @@ function LocalAssistant({ onClose, notify }: { onClose: () => void; notify: (mes
   </aside>;
 }
 
-function VariablePopover({ values, onChange, onClose }: { values: VariableModel[]; onChange: (next: VariableModel[]) => void; onClose: () => void }) {
-  return <div className="studio-variable-popover" role="dialog" aria-label="变量设置">
-    <header><strong>变量设置（{values.length}）</strong><button aria-label="关闭变量设置" onClick={onClose}><Icon name="x" size={14}/></button></header>
-    <p>变量是影响剧情流程的核心；这里仅编辑本地演示数据。</p>
-    {values.map(v => <div className="studio-variable-row" key={v.id}>
-      <input aria-label="变量名称" value={v.name} onChange={event => onChange(values.map(x => x.id === v.id ? { ...x, name: event.target.value } : x))}/>
-      <select aria-label="变量类型" value={v.type} onChange={event => onChange(values.map(x => x.id === v.id ? { ...x, type: event.target.value as VariableModel['type'] } : x))}>
-        <option value="number">数字</option><option value="boolean">布尔</option><option value="text">文本</option>
-      </select>
-      <input aria-label="变量默认值" value={v.value} onChange={event => onChange(values.map(x => x.id === v.id ? { ...x, value: event.target.value } : x))}/>
-      <button aria-label={'移除变量 ' + v.name} onClick={() => onChange(values.filter(x => x.id !== v.id))}><Icon name="x" size={13}/></button>
-    </div>)}
-    <button className="studio-btn" onClick={() => onChange([...values, { id: nextId('var'), name: '新变量' + (values.length + 1), type: 'number', value: '0' }])}>＋ 新建变量</button>
-  </div>;
-}
-
 export function Editor() {
   const [tab, setTab] = useState<StudioTab>(editorTabFromUrl);
-  const [chapters, setChapters] = useState<ChapterModel[]>([]);
-  const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
+  const { doc, commit, undo, redo, canUndo, canRedo } = useStudioDocument();
+  const { chapters, activeChapterId, variables, characters, scenes, writingNotes } = doc;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [nodeMenuOpen, setNodeMenuOpen] = useState(false);
   const [variableOpen, setVariableOpen] = useState(false);
-  const [variables, setVariables] = useState<VariableModel[]>([]);
-  const [characters, setCharacters] = useState<CharacterModel[]>([]);
-  const [scenes, setScenes] = useState<SceneModel[]>([]);
-  const [writingNotes, setWritingNotes] = useState<WritingNotes>({ overall: '', world: '', style: '' });
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [globalPreview, setGlobalPreview] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const timeout = useRef<number | null>(null);
+  const videoUrls = useRef<string[]>([]);
 
   useEffect(() => {
     const pop = () => setTab(editorTabFromUrl());
     window.addEventListener('popstate', pop);
-    return () => { window.removeEventListener('popstate', pop); if (timeout.current !== null) window.clearTimeout(timeout.current); };
+    return () => {
+      window.removeEventListener('popstate', pop);
+      if (timeout.current !== null) window.clearTimeout(timeout.current);
+      for (const url of videoUrls.current) URL.revokeObjectURL(url);
+    };
   }, []);
 
   const notify = useCallback((value: string) => {
@@ -76,53 +65,152 @@ export function Editor() {
     timeout.current = window.setTimeout(() => setNotice(''), 5000);
   }, []);
 
+  useEffect(() => {
+    function shortcuts(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'z' && event.key.toLowerCase() !== 'y') return;
+      const focus = event.target as HTMLElement | null;
+      if (focus?.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) { event.preventDefault(); undo(); setSelectedNodeId(null); setSelectedEdgeId(null); }
+      else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); redo(); setSelectedNodeId(null); setSelectedEdgeId(null); }
+    }
+    window.addEventListener('keydown', shortcuts);
+    return () => window.removeEventListener('keydown', shortcuts);
+  }, [undo, redo]);
+
   function switchTab(next: StudioTab) {
     setTab(next);
     setNodeMenuOpen(false);
     setVariableOpen(false);
+    setSelectedEdgeId(null);
     history.pushState(null, '', '/?session=local-demo&tab=' + next);
-  }
-
-  function createNewChapter() {
-    const chapter = createChapter(chapters.length + 1);
-    setChapters(old => [...old, chapter]);
-    setActiveChapterId(chapter.id);
-    setSelectedNodeId(null);
-    setNodeMenuOpen(false);
   }
 
   const activeChapter = chapters.find(chapter => chapter.id === activeChapterId) || null;
   const selected = activeChapter?.nodes.find(item => item.id === selectedNodeId);
+  const selectedEdge = activeChapter?.edges.find(item => item.id === selectedEdgeId);
 
+  function createNewChapter() {
+    const chapter = createChapter(chapters.length + 1);
+    commit(d => ({ ...d, chapters: [...d.chapters, chapter], activeChapterId: chapter.id }));
+    setSelectedNodeId(null); setSelectedEdgeId(null); setNodeMenuOpen(false);
+  }
   function addNode(kind: NodeKind) {
     if (!activeChapter) { notify('请先新建章节，再为章节添加剧情节点。'); setNodeMenuOpen(false); return; }
-    const chapter = activeChapter;
-    const item = createStoryNode(kind, chapter.nodes.length);
-    const source = chapter.nodes[chapter.nodes.length - 1];
-    const edge: Edge = { id: nextId('edge'), source: source.id, target: item.id, sourceHandle: 'out', targetHandle: 'in', type: 'smoothstep', style: { stroke: '#777683', strokeWidth: 1.8 } };
-    setChapters(old => old.map(ch => ch.id === chapter.id ? { ...ch, nodes: [...ch.nodes, item], edges: [...ch.edges, edge] } : ch));
-    setSelectedNodeId(item.id);
-    setNodeMenuOpen(false);
+    const item = createStoryNode(kind, activeChapter.nodes.length);
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+      if (ch.id !== activeChapter.id) return ch;
+      // Source observation: adding a later node does not automatically connect it.
+      // For an empty chapter only, attach the first node to the chapter entry.
+      const first = ch.nodes.length === 1 && ch.nodes[0].data.kind === 'chapter';
+      const edges = first ? [...ch.edges, { id: nextId('edge'), source: ch.nodes[0].id, target: item.id, sourceHandle: 'out', targetHandle: 'in', type: 'smoothstep', style: { stroke: '#777683', strokeWidth: 1.8 } }] : ch.edges;
+      return { ...ch, nodes: [...ch.nodes, item], edges };
+    }) }));
+    setSelectedNodeId(item.id); setSelectedEdgeId(null); setNodeMenuOpen(false);
   }
 
   const updateNode = useCallback((id: string, patch: Partial<StudioNodeData>) => {
-    setChapters(old => old.map(ch => ({ ...ch, nodes: ch.nodes.map(node => node.id === id ? { ...node, data: { ...node.data, ...patch } } : node) })));
-  }, []);
+    const key = Object.keys(patch).sort().join('-');
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => ({
+      ...ch, nodes: ch.nodes.map(node => node.id === id ? { ...node, data: { ...node.data, ...patch } } : node),
+    })) }), 'node-' + id + '-' + key);
+  }, [commit]);
 
   const onNodesChange = useCallback((changes: NodeChange<StudioNode>[]) => {
-    setChapters(old => old.map(ch => ch.id === activeChapterId ? { ...ch, nodes: applyNodeChanges(changes, ch.nodes) } : ch));
-  }, [activeChapterId]);
+    if (!changes.length) return;
+    const record = changes.some(change => change.type === 'position' || change.type === 'remove' || change.type === 'add');
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => ch.id === d.activeChapterId ?
+      { ...ch, nodes: applyNodeChanges(changes, ch.nodes) } : ch) }), 'graph-position', record);
+  }, [commit]);
 
   const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
-    setChapters(old => old.map(ch => ch.id === activeChapterId ? { ...ch, edges: applyEdgeChanges(changes, ch.edges) } : ch));
-  }, [activeChapterId]);
+    if (!changes.length) return;
+    const record = changes.some(change => change.type === 'remove' || change.type === 'add');
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => ch.id === d.activeChapterId ?
+      { ...ch, edges: applyEdgeChanges(changes, ch.edges) } : ch) }), 'edge-update', record);
+  }, [commit]);
 
   const onConnect = useCallback((connection: Connection) => {
-    setChapters(old => old.map(ch => ch.id === activeChapterId ? { ...ch, edges: addEdge({ ...connection, type: 'smoothstep', style: { stroke: '#777683', strokeWidth: 1.8 } }, ch.edges) } : ch));
-  }, [activeChapterId]);
+    if (connection.source === connection.target || !connection.source || !connection.target) { notify('不能把节点连接到自身。'); return; }
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+      if (ch.id !== d.activeChapterId) return ch;
+      const source = ch.nodes.find(n => n.id === connection.source);
+      const target = ch.nodes.find(n => n.id === connection.target);
+      if (!source || !target || target.data.kind === 'chapter' || source.data.kind === 'ending' || ch.edges.some(e => e.source === connection.source && e.target === connection.target)) return ch;
+      return { ...ch, edges: addEdge({ ...connection, id: nextId('edge'), type: 'smoothstep', data: {}, style: { stroke: '#777683', strokeWidth: 1.8 } }, ch.edges) };
+    }) }), 'connect');
+  }, [commit, notify]);
+
+  function onLinkNode(nodeId: string, targetId: string) {
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+      if (ch.id !== activeChapterId) return ch;
+      const node = ch.nodes.find(n => n.id === nodeId);
+      if (!node) return ch;
+      const old = node.data.next;
+      const nodes = ch.nodes.map(n => n.id === nodeId ? { ...n, data: { ...n.data, next: targetId } } : n);
+      let edges = ch.edges.filter(edge => !(edge.source === nodeId && edge.target === old && old && old !== targetId));
+      if (targetId && targetId !== nodeId && !edges.some(edge => edge.source === nodeId && edge.target === targetId) && nodes.some(n => n.id === targetId)) {
+        edges = [...edges, { id: nextId('edge'), source: nodeId, target: targetId, sourceHandle: 'out', targetHandle: 'in', type: 'smoothstep', style: { stroke: '#777683', strokeWidth: 1.8 } }];
+      }
+      return { ...ch, nodes, edges };
+    }) }));
+  }
+
+  function onEdgeDataChange(id: string, patch: Partial<StoryEdgeData>) {
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => ({
+      ...ch, edges: ch.edges.map(edge => edge.id === id ? { ...edge, data: { ...(edge.data || {}), ...patch } } : edge),
+    })) }), 'edge-' + id + '-' + Object.keys(patch).join('-'));
+  }
+
+  function deleteStoryNode(id: string) {
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+      if (ch.id !== d.activeChapterId || !ch.nodes.some(n => n.id === id && n.data.kind !== 'chapter')) return ch;
+      return {
+        ...ch,
+        nodes: ch.nodes.filter(n => n.id !== id).map(n => ({
+          ...n,
+          data: {
+            ...n.data,
+            next: n.data.next === id ? '' : n.data.next,
+            functionButtons: n.data.functionButtons.map(button => ({
+              ...button, targetId: button.targetId === id ? '' : button.targetId,
+            })),
+          },
+        })),
+        edges: ch.edges.filter(edge => edge.source !== id && edge.target !== id),
+      };
+    }) }));
+    setSelectedNodeId(null); setSelectedEdgeId(null);
+  }
+  function deleteConnection(id: string) {
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+      if (ch.id !== d.activeChapterId) return ch;
+      const removed = ch.edges.find(e => e.id === id);
+      if (!removed) return ch;
+      const edges = ch.edges.filter(e => e.id !== id);
+      return {
+        ...ch,
+        edges,
+        nodes: ch.nodes.map(n => n.id === removed.source && n.data.next === removed.target &&
+          !edges.some(e => e.source === removed.source && e.target === removed.target)
+          ? { ...n, data: { ...n.data, next: '' } } : n),
+      };
+    }) }));
+    setSelectedEdgeId(null);
+  }
 
   function arrangeNodes() {
-    setChapters(old => old.map(ch => ch.id === activeChapterId ? { ...ch, nodes: ch.nodes.map((node, index) => ({ ...node, position: { x: 80 + index * 360, y: 260 } })) } : ch));
+    commit(d => ({ ...d, chapters: d.chapters.map(ch => ch.id === d.activeChapterId ?
+      { ...ch, nodes: ch.nodes.map((node,index) => ({ ...node, position: { x: 80 + index * 350, y: 250 } })) } : ch) }), 'layout');
+  }
+
+  function onVideoFile(nodeId: string, file: File) {
+    const allowed = ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+    if (!allowed || file.size > 100 * 1024 * 1024) { notify('只支持不超过 100MB 的 MP4 / WebM / MOV 本地文件。'); return; }
+    const url = URL.createObjectURL(file);
+    videoUrls.current.push(url);
+    updateNode(nodeId, { videoUrl: url, videoName: file.name });
+    notify('视频只保留在当前浏览器页面；刷新后需要重新选择，不会上传服务器。');
   }
 
   return <div className="studio-root" data-testid="studio-editor">
@@ -135,37 +223,49 @@ export function Editor() {
           <span className="studio-nav-dot">·</span><button onClick={() => setGlobalPreview(true)}><Icon name="play" size={13}/>全局预览</button>
         </nav>
         <div className="studio-main-actions">
+          <button className="studio-history-button" onClick={() => { undo(); setSelectedNodeId(null); setSelectedEdgeId(null); }} disabled={!canUndo} aria-label="撤销" title="撤销 Ctrl+Z">↶</button>
+          <button className="studio-history-button" onClick={() => { redo(); setSelectedNodeId(null); setSelectedEdgeId(null); }} disabled={!canRedo} aria-label="重做" title="重做 Ctrl+Y">↷</button>
+          <button className="studio-history-button studio-local-save" aria-label="保存本地草稿" title="保存到本浏览器" onClick={() => notify(saveLocalDocument(doc) ? '已保存到本浏览器，未同步原站。' : '本地存储受限，请减少文本或检查浏览器存储设置。')}><Icon name="folder" size={13}/></button>
           <span className="studio-demo-avatar" title="本地演示，无实际账号登录">创</span>
-          <span className="studio-demo-points" title="没有接入实际积分余额"><Icon name="sparkles" size={14}/>演示</span>
           <button className="studio-publish-button" onClick={() => setPublishOpen(true)}>发布作品</button>
         </div>
       </header>
       {tab === 'canvas' && <section className="studio-editor-story">
         <div className="studio-chapter-strip">
-          {chapters.map((ch, index) => <button key={ch.id} className={'studio-chapter-tab ' + (activeChapterId === ch.id ? 'active' : '')} onClick={() => { setActiveChapterId(ch.id); setSelectedNodeId(null); }}>{ch.title}<span>{index + 1}</span></button>)}
+          {chapters.map((ch,index) => <button key={ch.id} className={'studio-chapter-tab ' + (activeChapterId === ch.id ? 'active' : '')} onClick={() => {
+            commit(d => ({ ...d, activeChapterId: ch.id }), 'switch-chapter'); setSelectedNodeId(null); setSelectedEdgeId(null);
+          }}>{ch.title}<span>{index+1}</span></button>)}
           <button className="studio-add-chapter" onClick={createNewChapter}>＋ 新章节</button>
         </div>
         <div className="studio-story-toolbar">
           <div className="studio-node-menu-wrap">
             <button className="studio-plain-button" aria-expanded={nodeMenuOpen} aria-label="新建节点" onClick={() => { setNodeMenuOpen(!nodeMenuOpen); setVariableOpen(false); }}>＋ 新建节点</button>
-            {nodeMenuOpen && <div className="studio-node-menu" role="menu"><small>新建节点类型</small>{newNodeKinds.map((kind, index) => <button key={kind} role="menuitem" onClick={() => addNode(kind)}><strong>{index < 3 ? '添加' + nodeKindMeta[kind].title : nodeKindMeta[kind].title}</strong><small>{nodeKindMeta[kind].description}</small></button>)}</div>}
+            {nodeMenuOpen && <div className="studio-node-menu" role="menu"><small>新建节点类型</small>{newNodeKinds.map((kind,index) => <button key={kind} role="menuitem" onClick={() => addNode(kind)}><strong>{index < 3 ? '添加' + nodeKindMeta[kind].title : nodeKindMeta[kind].title}</strong><small>{nodeKindMeta[kind].description}</small></button>)}</div>}
           </div>
-          <button className="studio-plain-button" aria-label="变量设置" onClick={() => { setVariableOpen(!variableOpen); setNodeMenuOpen(false); }}><Icon name="sparkles" size={12}/>变量设置（{variables.length}）</button>
-          <span className="studio-story-count">{activeChapter ? activeChapter.title + ' · ' + Math.max(0, activeChapter.nodes.length - 1) + ' 节点' : '（暂无章节）'}</span>
+          <button className="studio-plain-button" aria-label="变量设置" onClick={() => { setVariableOpen(true); setNodeMenuOpen(false); }}><Icon name="sparkles" size={12}/>变量设置（{variables.length}）</button>
+          <span className="studio-story-count">{activeChapter ? activeChapter.title + ' · ' + Math.max(0, activeChapter.nodes.length-1) + ' 节点' : '（暂无章节）'}</span>
         </div>
         {activeChapter ? <div className="studio-story-canvas">
-          <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} onSelect={setSelectedNodeId} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
+          <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={setSelectedNodeId} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
         </div> : <div className="studio-empty-story">暂无章节 · 上方新建章节后开始</div>}
-        {variableOpen && <VariablePopover values={variables} onChange={setVariables} onClose={() => setVariableOpen(false)}/>}
-        {selected && activeChapter && <StudioInspector node={selected} nodes={activeChapter.nodes} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
+        {selected && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
+        {selectedEdge && activeChapter && <EdgeInspector key={selectedEdge.id} edge={selectedEdge} nodes={activeChapter.nodes} variables={variables} onChange={patch => onEdgeDataChange(selectedEdge.id, patch)} onDelete={() => deleteConnection(selectedEdge.id)} onClose={() => setSelectedEdgeId(null)}/>}
       </section>}
-      {/* Keep the local design workspaces mounted so switching modules never resets draft media or UI parameters. */}
-      <div className="studio-pane" style={{ display: tab === 'writing' ? 'flex' : 'none' }}><WritingStudio notes={writingNotes} onNotesChange={setWritingNotes} characters={characters} onCharactersChange={setCharacters} scenes={scenes} onScenesChange={setScenes} chapters={chapters} activeChapterId={activeChapterId} onSelectChapter={setActiveChapterId} onCreateNode={() => addNode('base')} onSelectStoryNode={setSelectedNodeId} onUpdateStoryNode={updateNode} notify={notify}/></div>
+      {/* Keep non-graph workspaces mounted when tabs switch; draft settings must not be lost. */}
+      <div className="studio-pane" style={{ display: tab === 'writing' ? 'flex' : 'none' }}>
+        <WritingStudio notes={writingNotes} onNotesChange={writingNotes => commit(d => ({ ...d, writingNotes }), 'writing-notes')}
+          characters={characters} onCharactersChange={characters => commit(d => ({ ...d, characters }), 'writing-characters')}
+          scenes={scenes} onScenesChange={scenes => commit(d => ({ ...d, scenes }), 'writing-scenes')}
+          chapters={chapters} activeChapterId={activeChapterId}
+          onSelectChapter={activeChapterId => commit(d => ({ ...d, activeChapterId }), 'switch-chapter')}
+          onCreateNode={() => addNode('base')} onSelectStoryNode={setSelectedNodeId} onUpdateStoryNode={updateNode} notify={notify}/>
+      </div>
       <div className="studio-pane" style={{ display: tab === 'art-canvas' ? 'flex' : 'none' }}><VisualCanvas notify={notify}/></div>
       <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings notify={notify}/></div>
     </section>
-    {notice && <div className="studio-toast" role="status">{notice}<button aria-label="关闭提示" onClick={() => setNotice('')}><Icon name="x" size={13}/></button></div>}
-    {globalPreview && <div className="studio-modal-layer" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setGlobalPreview(false); }}><div className="studio-preview-dialog" role="dialog" aria-label="本地剧情预览"><header><strong>全局预览 · 本地演示</strong><button aria-label="关闭全局预览" onClick={() => setGlobalPreview(false)}><Icon name="x"/></button></header><div className="studio-preview-content"><p>{chapters.length ? chapters[0].title : '暂无章节'}</p><p>当前剧本有 {chapters.reduce((sum, ch) => sum + ch.nodes.length - 1, 0)} 个剧情节点</p><button onClick={() => notify('完整剧情运行时尚未接入。')}>开始本地预览</button></div></div></div>}
-    {publishOpen && <div className="studio-modal-layer" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPublishOpen(false); }}><div className="studio-preview-dialog" role="dialog" aria-label="发布作品"><header><strong>发布作品</strong><button aria-label="关闭发布作品" onClick={() => setPublishOpen(false)}><Icon name="x"/></button></header><div className="studio-preview-content"><p>本地复刻尚未接入真实账号与发布服务，作品不会对外公开。</p><button onClick={() => setPublishOpen(false)}>知道了</button></div></div></div>}
+    <VariableDialog open={variableOpen} onOpenChange={setVariableOpen} values={variables} onChange={variables => commit(d => ({ ...d, variables }), 'variables')}/>
+    {globalPreview && <LocalStoryPreview chapters={chapters} variables={variables} onClose={() => setGlobalPreview(false)}/>}
+    {notice && <div className="studio-toast" role="status">{notice}<button aria-label="关闭提示" onClick={() => setNotice('')}><Icon name="x" size={14}/></button></div>}
+    {publishOpen && <div className="studio-modal-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setPublishOpen(false); }}><div className="studio-preview-dialog" role="dialog" aria-label="发布作品"><header><strong>发布作品</strong><button aria-label="关闭发布作品" onClick={() => setPublishOpen(false)}><Icon name="x"/></button></header><div className="studio-preview-content"><p>本地复刻尚未接入真实账号与发布服务，作品不会对外公开。</p><button onClick={() => setPublishOpen(false)}>知道了</button></div></div></div>}
   </div>;
 }

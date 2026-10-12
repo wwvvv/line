@@ -50,7 +50,8 @@ test('chapter creation, node kinds and inspector edit persist through tabs in cu
   await page.getByRole('button', { name: '新建节点' }).click();
   await page.getByRole('menuitem', { name: /添加功能节点/ }).click();
   await expect(page.getByTestId('studio-node-function')).toBeVisible();
-  await expect(page.locator('.react-flow__edge')).toHaveCount(3);
+  // Later nodes on the source site appear detached; only the first node is auto-connected.
+  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
   // The real inspector is a right-side overlay, so close it before toolbar interaction.
   await page.getByRole('button', { name: '关闭节点属性' }).click();
   await page.getByRole('button', { name: '整理布局' }).click();
@@ -66,17 +67,18 @@ test('variables are locally editable and effects available for nodes', async ({ 
   await page.getByRole('button', { name: '新章节' }).click();
   await page.getByRole('button', { name: '变量设置' }).click();
   const settings = page.getByRole('dialog', { name: '变量设置' });
-  await settings.getByRole('button', { name: '新建变量' }).click();
-  await expect(settings.getByRole('textbox', { name: '变量名称' })).toHaveValue('新变量1');
+  await settings.getByRole('button', { name: '添加变量' }).click();
+  await expect(settings.getByRole('textbox', { name: '变量名称' })).toHaveValue('变量1');
   await settings.getByRole('textbox', { name: '变量名称' }).fill('好感度');
+  await settings.getByRole('combobox', { name: '变量类型' }).selectOption('number');
   await settings.getByRole('textbox', { name: '变量默认值' }).fill('10');
   await settings.getByRole('button', { name: '关闭变量设置' }).click();
   await page.getByRole('button', { name: '新建节点' }).click();
   await page.getByRole('menuitem', { name: /添加基础节点/ }).click();
   const inspector = page.getByTestId('studio-node-inspector');
-  await inspector.getByRole('combobox', { name: '选择效果变量' }).selectOption('好感度');
-  await inspector.getByRole('button', { name: '添加效果' }).click();
+  await inspector.getByRole('button', { name: '添加选择后效果' }).click();
   await expect(inspector).toContainText('选择后效果（1）');
+  await expect(inspector.getByRole('combobox', { name: '选择后效果变量 1' })).toHaveValue('var_1');
 });
 
 test('writing workspace outline and scene/character/node sections', async ({ page }, info) => {

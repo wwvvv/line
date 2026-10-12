@@ -21,11 +21,12 @@ function ChapterCard({ data, selected }: NodeProps) {
 
 function PlotCard({ data, selected }: NodeProps) {
   const model = data as StudioNodeData;
-  return <div className={'studio-node-card studio-plot-card ' + (selected ? 'selected' : '')} data-testid={'studio-node-' + model.kind}>
+  return <div className={'studio-node-card studio-plot-card studio-kind-' + model.kind + ' ' + (selected ? 'selected' : '')} data-testid={'studio-node-' + model.kind}>
     <Handle type="target" position={Position.Left} id="in" className="studio-handle" />
-    <h4>{model.title}</h4>
+    <h4>{model.kind === 'video' && <span className="studio-kind-indicator video">视</span>}{model.kind === 'function' && <span className="studio-kind-indicator function">功能</span>}{model.title}</h4>
     {model.outline && <p>{model.outline}</p>}
-    {(model.kind === 'video' || model.kind === 'function') && <small>{nodeKindMeta[model.kind].title}</small>}
+    {model.kind === 'function' && <small>{model.functionButtons.length} 按钮 · {model.counters.length} 计数器</small>}
+    {(model.kind === 'exit' || model.kind === 'ending') && <small>{nodeKindMeta[model.kind].title}</small>}
     <Handle type="source" position={Position.Right} id="out" className="studio-handle" />
   </div>;
 }
@@ -35,6 +36,8 @@ const nodeTypes: NodeTypes = { chapter: ChapterCard, story: PlotCard };
 interface Props {
   chapter: ChapterModel;
   selectedNodeId: string | null;
+  selectedEdgeId: string | null;
+  onSelectEdge: (id: string | null) => void;
   onSelect: (id: string | null) => void;
   onNodesChange: (changes: NodeChange<StudioNode>[]) => void;
   onEdgesChange: (changes: EdgeChange<Edge>[]) => void;
@@ -43,7 +46,7 @@ interface Props {
   onLayout: () => void;
 }
 
-export function StoryCanvas({ chapter, selectedNodeId, onSelect, onNodesChange, onEdgesChange, onConnect, onAddNode, onLayout }: Props) {
+export function StoryCanvas({ chapter, selectedNodeId, selectedEdgeId, onSelectEdge, onSelect, onNodesChange, onEdgesChange, onConnect, onAddNode, onLayout }: Props) {
   const [instance, setInstance] = useState<ReactFlowInstance<StudioNode, Edge> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [annotations, setAnnotations] = useState(false);
@@ -65,13 +68,14 @@ export function StoryCanvas({ chapter, selectedNodeId, onSelect, onNodesChange, 
     <ReactFlow<StudioNode, Edge>
       key={chapter.id}
       nodes={chapter.nodes}
-      edges={chapter.edges}
+      edges={chapter.edges.map(edge => ({ ...edge, selected: edge.id === selectedEdgeId }))}
       nodeTypes={nodeTypes}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
-      onNodeClick={(_event, node) => { setContext(null); onSelect(node.data.kind === 'chapter' ? null : node.id); }}
-      onPaneClick={() => { setContext(null); onSelect(null); }}
+      onNodeClick={(_event, node) => { setContext(null); onSelectEdge(null); onSelect(node.data.kind === 'chapter' ? null : node.id); }}
+      onEdgeClick={(_event, edge) => { setContext(null); onSelect(null); onSelectEdge(edge.id); }}
+      onPaneClick={() => { setContext(null); onSelect(null); onSelectEdge(null); }}
       onPaneContextMenu={contextMenuAt}
       onInit={setInstance}
       fitView
