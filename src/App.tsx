@@ -4,6 +4,7 @@ import { Home } from './components/Home';
 import { Assets, Projects } from './components/LibraryPages';
 import { Dialogs } from './components/Dialogs';
 import { Player } from './components/Player';
+import { Editor } from './editor/Editor';
 import { Icon } from './components/Icon';
 import { works } from './data';
 import type { ModalName, Page, Work } from './data';
@@ -62,6 +63,8 @@ export function App() {
     setSelectedWork(work.id); setModal(null);
   };
   const selected = works.find(work => work.id === selectedWork);
+  // The editor is an isolated, synthetic local demonstration, not authenticated production state.
+  if (new URLSearchParams(location.search).get('session') === 'local-demo') return <Editor />;
   return <div className="portal-shell">
     <Header page={page} dark={dark} demoSignedIn={demoSignedIn} navigate={navigate} toggleTheme={() => setDark(!dark)} login={login} contact={() => setModal('contact')} notify={notify} />
     {page === '/' ? <Home prompt={prompt} setPrompt={setPrompt} mode={mode} setMode={setMode} login={login} fullscreen={() => setModal('prompt')} openWork={openWork} notify={notify} /> : page === '/projects' ? <Projects login={login} demoSignedIn={demoSignedIn} notify={notify} /> : <Assets login={login} />}

@@ -23,13 +23,12 @@ test('authenticated UI fixture reproduces project creation choices, no account o
   await expect(dialog.getByRole('radio', { name: /横版/ })).toHaveAttribute('aria-checked', 'true');
   await dialog.getByPlaceholder('给项目起个名字').fill('LINE reverse UI test');
   await dialog.getByRole('button', { name: '创建', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('暂不创建在线项目');
-  await expect(page.getByText('还没有项目')).toBeVisible();
+  await expect(page).toHaveURL(/session=local-demo&tab=canvas/);
+  await expect(page.getByTestId('studio-editor')).toBeVisible();
+  await expect(page.getByText('暂无章节 · 上方新建章节后开始')).toBeVisible();
   expect(writes).toEqual([]);
   await page.reload();
-  await expect(page.getByText('还没有项目')).toBeVisible();
-  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('studio-editor')).toBeVisible();
 });
 
 test('create project Escape/cancel reset and local signed-in navigation remain isolated', async ({ page }, testInfo) => {

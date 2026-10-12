@@ -1,0 +1,65 @@
+import type { Edge, Node } from '@xyflow/react';
+
+export type StudioTab = 'canvas' | 'writing' | 'art-canvas' | 'ui-settings';
+export type NodeKind = 'chapter' | 'base' | 'video' | 'function' | 'exit' | 'ending';
+export type WritingTab = 'outline' | 'characters' | 'scenes' | 'nodes';
+export type ScreenTab = 'intro' | 'title' | 'game' | 'menu' | 'save';
+
+export interface DialogueLine { id: string; speaker: string; text: string }
+export interface StudioNodeData extends Record<string, unknown> {
+  kind: NodeKind;
+  title: string;
+  outline: string;
+  scene: string;
+  transition: string;
+  dialogues: DialogueLine[];
+  effects: string[];
+  next: string;
+  background: string;
+}
+export type StudioNode = Node<StudioNodeData>;
+export interface ChapterModel { id: string; title: string; nodes: StudioNode[]; edges: Edge[] }
+export interface VariableModel { id: string; name: string; type: 'number' | 'boolean' | 'text'; value: string }
+export interface CharacterModel { id: string; name: string; description: string }
+export interface SceneModel { id: string; name: string; description: string }
+
+let serial = 0;
+export function nextId(prefix: string): string { serial += 1; return prefix + '-' + Date.now().toString(36) + '-' + serial; }
+
+export const nodeKindMeta: Record<NodeKind, { title: string; description: string }> = {
+  chapter: { title: '章节', description: '本章剧情的入口' },
+  base: { title: '基础节点', description: '标题 / 人物 / 正文 / 场景图 / 去往分支' },
+  video: { title: '视频节点', description: '单出口线性播放，播完自动进下一节点' },
+  function: { title: '功能节点', description: '按钮触发变量变化或跳转' },
+  exit: { title: '章节出口节点', description: '本章收束到另一章，连过去' },
+  ending: { title: '结局', description: '从尾节点过去绑定' },
+};
+
+export const newNodeKinds: NodeKind[] = ['base', 'video', 'function', 'exit', 'ending'];
+
+function blankData(kind: NodeKind, title: string): StudioNodeData {
+  return { kind, title, outline: '', scene: '', transition: '无', dialogues: [], effects: [], next: '', background: '' };
+}
+
+export function createChapter(index: number): ChapterModel {
+  const id = nextId('chapter');
+  const title = '第 ' + index + ' 章';
+  return {
+    id, title,
+    nodes: [{ id: 'root-' + id, type: 'chapter', position: { x: 80, y: 250 }, data: blankData('chapter', title + ' · ' + title) }],
+    edges: [],
+  };
+}
+
+export function createStoryNode(kind: NodeKind, index: number): StudioNode {
+  const label = kind === 'base' ? '（基础节点：待写）' :
+    kind === 'video' ? '（视频节点：待添加）' :
+    kind === 'function' ? '（功能节点：待设置）' :
+    kind === 'exit' ? '（章节出口：待连接）' : '（结局：待写）';
+  return { id: nextId(kind), type: 'story', position: { x: 450 + Math.max(0, index - 1) * 330, y: 250 }, data: blankData(kind, label) };
+}
+
+export function editorTabFromUrl(): StudioTab {
+  const tab = new URLSearchParams(location.search).get('tab');
+  return tab === 'writing' || tab === 'art-canvas' || tab === 'ui-settings' ? tab : 'canvas';
+}
