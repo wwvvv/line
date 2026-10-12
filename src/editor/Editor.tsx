@@ -11,6 +11,8 @@ import { WritingStudio } from './WritingStudio';
 import { VisualCanvas } from './VisualCanvas';
 import { UiSettings } from './UiSettings';
 import { useStudioDocument, saveLocalDocument } from './studioDocument';
+import { renameVariableKey, deleteVariableAndReferences, variableReferenceCount } from './variableIntegrity';
+import { StudioDraftActions } from './StudioDraftActions';
 import { createChapter, createStoryNode, editorTabFromUrl, newNodeKinds, nextId, nodeKindMeta } from './model';
 import type { NodeKind, StudioNode, StudioNodeData, StudioTab, StoryEdgeData } from './model';
 import './studio.css';
@@ -36,7 +38,7 @@ function LocalAssistant({ onClose, notify }: { onClose: () => void; notify: (mes
 
 export function Editor() {
   const [tab, setTab] = useState<StudioTab>(editorTabFromUrl);
-  const { doc, commit, undo, redo, canUndo, canRedo } = useStudioDocument();
+  const { doc, commit, undo, redo, replaceDocument, canUndo, canRedo } = useStudioDocument();
   const { chapters, activeChapterId, variables, characters, scenes, writingNotes } = doc;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
@@ -226,6 +228,7 @@ export function Editor() {
           <button className="studio-history-button" onClick={() => { undo(); setSelectedNodeId(null); setSelectedEdgeId(null); }} disabled={!canUndo} aria-label="撤销" title="撤销 Ctrl+Z">↶</button>
           <button className="studio-history-button" onClick={() => { redo(); setSelectedNodeId(null); setSelectedEdgeId(null); }} disabled={!canRedo} aria-label="重做" title="重做 Ctrl+Y">↷</button>
           <button className="studio-history-button studio-local-save" aria-label="保存本地草稿" title="保存到本浏览器" onClick={() => notify(saveLocalDocument(doc) ? '已保存到本浏览器，未同步原站。' : '本地存储受限，请减少文本或检查浏览器存储设置。')}><Icon name="folder" size={13}/></button>
+          <StudioDraftActions document={doc} replaceDocument={replaceDocument} notify={notify} onImported={() => { setSelectedNodeId(null); setSelectedEdgeId(null); }}/>
           <span className="studio-demo-avatar" title="本地演示，无实际账号登录">创</span>
           <button className="studio-publish-button" onClick={() => setPublishOpen(true)}>发布作品</button>
         </div>
@@ -263,7 +266,11 @@ export function Editor() {
       <div className="studio-pane" style={{ display: tab === 'art-canvas' ? 'flex' : 'none' }}><VisualCanvas notify={notify}/></div>
       <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings notify={notify}/></div>
     </section>
-    <VariableDialog open={variableOpen} onOpenChange={setVariableOpen} values={variables} onChange={variables => commit(d => ({ ...d, variables }), 'variables')}/>
+    <VariableDialog open={variableOpen} onOpenChange={setVariableOpen} values={variables}
+      referenceCounts={Object.fromEntries(variables.map(v => [v.key, variableReferenceCount(doc, v.key)]))}
+      onChange={variables => commit(d => ({ ...d, variables }), 'variables')}
+      onRenameKey={(id, key) => commit(d => renameVariableKey(d, id, key))}
+      onDeleteVariable={id => commit(d => deleteVariableAndReferences(d, id))}/>
     {globalPreview && <LocalStoryPreview chapters={chapters} variables={variables} onClose={() => setGlobalPreview(false)}/>}
     {notice && <div className="studio-toast" role="status">{notice}<button aria-label="关闭提示" onClick={() => setNotice('')}><Icon name="x" size={14}/></button></div>}
     {publishOpen && <div className="studio-modal-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setPublishOpen(false); }}><div className="studio-preview-dialog" role="dialog" aria-label="发布作品"><header><strong>发布作品</strong><button aria-label="关闭发布作品" onClick={() => setPublishOpen(false)}><Icon name="x"/></button></header><div className="studio-preview-content"><p>本地复刻尚未接入真实账号与发布服务，作品不会对外公开。</p><button onClick={() => setPublishOpen(false)}>知道了</button></div></div></div>}

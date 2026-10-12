@@ -2,7 +2,7 @@
 
 Storyline 公开界面的独立本地重建项目。参考站点：`https://line.cece.com/`。
 
-**当前版本：0.4.0，已加入变量条件、手动分支连线、独立剧情试玩和浏览器本地草稿保存。不是原站源码，不是完整业务系统，也尚未通过整站像素级验收。** 本地版本不会发送短信、调用原站生成接口或创建真实账号。页面标题已标记为本地预览。
+**当前版本：0.5.0，已加入变量 key 的跨节点引用安全迁移、引用删除保护和纯本地 JSON 草稿导出／导入。不是原站源码，不是完整业务系统，也尚未通过整站像素级验收。** 本地版本不会发送短信、调用原站生成接口或创建真实账号。页面标题已标记为本地预览。
 
 ## 本地环境
 
@@ -30,7 +30,7 @@ docker compose --profile test run --rm verify sh -lc "npm ci --no-audit --no-fun
 docker compose --profile preview up -d --build --wait preview
 
 # 在真实构建预览中回归编辑器（容器间使用内部端口 4173）
-docker compose --profile test run --rm -e BASE_URL=http://preview:4173 verify sh -lc "npm ci --no-audit --no-fund && npx playwright test tests/e2e/editor.spec.ts tests/e2e/v040.spec.ts tests/e2e/create-project.spec.ts"
+docker compose --profile test run --rm -e BASE_URL=http://preview:4173 verify sh -lc "npm ci --no-audit --no-fund && npx playwright test tests/e2e/editor.spec.ts tests/e2e/v040.spec.ts tests/e2e/v050.spec.ts tests/e2e/create-project.spec.ts"
 
 # 停止本项目，保留依赖卷
 docker compose down
@@ -48,6 +48,7 @@ docker compose down
 | 项目页 | 游客空状态、名称输入、四个已观察排序选项、新建项目登录门槛 |
 | 登录后创建表单（演示） | 根据用户已登录 Chrome 的真实截图还原「个人空间新建项目」弹窗：项目名、两种玩法、横竖画幅、取消/创建状态；不联网或创建真实项目 |
 | 创作编辑器（演示） | 剧情树章节与节点、手动连线、变量作用域/类型/初值、边解锁条件/通过时效果、节点动作、本地互动预览、撤销重做、写作/素材画布/界面设置；剧情与变量保存于本浏览器，不云同步 |
+| 本地数据安全与备份 | 合法变量 key 重命名时全章节条件/动作引用同步迁移，被引用变量删除前确认，原锁定分支不会意外放行；导出/校验/导入 JSON 草稿并支持撤销 |
 | 素材库 | 素材类型、搜索、根目录、空状态和写操作登录门槛 |
 | 登录与附件 | 本地表单校验；不发短信、不存手机号；附件仅在当前页面内存，不上传、不执行 HTML 或脚本 |
 | 样例播放器 | 机械姬开始页、动态背景、读档页、32 个空槽位与 8 页分页、本地 HLS 开场片段、更多菜单与放大预览；其他两部作品仅保留封面和明确的待实现提示 |
@@ -64,7 +65,7 @@ docker compose down
 
 **直接体验独立编辑器**：`http://127.0.0.1:5173/?session=local-demo&tab=canvas`。该 URL 中的 `local-demo` 是虚拟标记，不是原站会话。顶部可切换剧情树、写作工作台、无限画布和界面设置；「新章节」→「新建节点」进入可拖动/可连线的本地节点画布。也可在上述登录后 UI 演示中点击「创建」进入。**剧情节点、连线、变量、角色/场景和写作大纲**自动存入当前浏览器的独立 localStorage 草稿，刷新会恢复；暂存的视频文件及部分界面/素材状态不会自动保存，刷新后需要重新选择。可以用顶部「撤销/重做」和「保存本地草稿」，并点击「全局预览」检查独立的剧情模拟器，均不会提交到原站或调用 AI/发布 API。详见 `docs/EDITOR_OBSERVATIONS.md` 与 `docs/V040_OBSERVATIONS.md`。
 
-**编辑提示**：请先确定变量 key 再配置引用它的条件和效果；当前更改 key 不会自动迁移既有引用。浏览器本地草稿不等于正式云备份。
+**编辑提示（v0.5）**：更改合法变量 key 会同时更新本地已有的节点和分支引用；删除被引用变量需要确认。右上角的导出/导入按钮可用于手动备份和恢复草稿，但 JSON 不包含临时视频/图片媒体文件，也不是正式云备份。详细限制见 `docs/V050_DATA_INTEGRITY.md`。
 
 ```powershell
 # 桌面、手机播放器的静态开始/读档页对比
@@ -96,4 +97,4 @@ design-qa.md             当前验收结论与未解决项
 
 ## 后续验收
 
-下一步补齐原站功能节点的完整表单、连接线编辑、复合条件及跨章节预览的实际证据，在统一 CSS 视口/DPR 后逐状态进行像素与交互验收，再独立规划安全的账号、数据库和后端。构建或局部 E2E 通过不等于整个产品验收；当前结论以 `design-qa.md` 为准。
+下一步补齐原站功能节点完整表单、多条件分支、跨章节运行与素材持久化的真实证据，在统一 CSS 视口/DPR 后逐状态进行像素与交互验收，再规划独立账号、数据库、对象存储与发布后端。构建或局部 E2E 通过不等于整个产品验收；当前结论以 `design-qa.md` 为准。

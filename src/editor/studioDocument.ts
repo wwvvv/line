@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChapterModel, CharacterModel, SceneModel, StudioNodeData, VariableModel } from './model';
 import type { WritingNotes } from './WritingStudio';
+import { isSafeVariableKey } from './variableIntegrity';
 
 export interface StudioDocument {
   chapters: ChapterModel[];
@@ -120,13 +121,17 @@ function normalizedDraft(raw: unknown): StudioDocument | null {
     chapters.push({ id: rawChapter.id, title: boundedText(rawChapter.title, 250), nodes, edges });
   }
   const variables: VariableModel[] = [];
+  const seenVariableKeys = new Set<string>();
   for (const rawVariable of doc.variables) {
     if (!object(rawVariable)) return null;
+    const key = boundedText(rawVariable.key, 80) || boundedText(rawVariable.name, 80);
+    if (!isSafeVariableKey(key) || seenVariableKeys.has(key)) return null;
+    seenVariableKeys.add(key);
     const type = ['number','boolean','text'].includes(String(rawVariable.type)) ? rawVariable.type as VariableModel['type'] : 'boolean';
     variables.push({
       id: boundedText(rawVariable.id, 100),
       name: boundedText(rawVariable.name, 200),
-      key: boundedText(rawVariable.key, 80) || boundedText(rawVariable.name, 80),
+      key,
       scope: rawVariable.scope === 'global' ? 'global' : 'story',
       type,
       value: boundedText(rawVariable.value, 1000),
@@ -148,20 +153,28 @@ function normalizedDraft(raw: unknown): StudioDocument | null {
   };
 }
 
+export function serializeStudioDraft(doc: StudioDocument): string {
+  // Never persist temporary browser blob URLs as durable file references.
+  const raw = JSON.stringify({ version: 1, document: doc }, (key, value) =>
+    (key === 'videoUrl' && typeof value === 'string' && value.startsWith('blob:')) ? '' : value);
+  if (raw.length > MAX_STORED_BYTES) throw new Error('草稿过大，无法保存或导出。');
+  return raw;
+}
+
+export function parseStudioDraft(raw: string): StudioDocument | null {
+  if (!raw || raw.length > MAX_STORED_BYTES) return null;
+  try { return normalizedDraft(JSON.parse(raw)); }
+  catch { return null; }
+}
+
 export function loadLocalDocument(): StudioDocument {
-  try {
-    const raw = localStorage.getItem(LOCAL_DRAFT_KEY);
-    if (!raw || raw.length > MAX_STORED_BYTES) return freshDocument();
-    return normalizedDraft(JSON.parse(raw)) ?? freshDocument();
-  } catch { return freshDocument(); }
+  try { return parseStudioDraft(localStorage.getItem(LOCAL_DRAFT_KEY) || '') ?? freshDocument(); }
+  catch { return freshDocument(); }
 }
 
 export function saveLocalDocument(doc: StudioDocument): boolean {
   try {
-    const raw = JSON.stringify({ version: 1, document: doc }, (key, value) =>
-      key === 'videoUrl' && typeof value === 'string' && value.startsWith('blob:') ? '' : value);
-    if (raw.length > MAX_STORED_BYTES) return false;
-    localStorage.setItem(LOCAL_DRAFT_KEY, raw);
+    localStorage.setItem(LOCAL_DRAFT_KEY, serializeStudioDraft(doc));
     return true;
   } catch { return false; }
 }
@@ -193,6 +206,9 @@ export function useStudioDocument() {
       return { past, present: next, future: [], group, at };
     });
   }, []);
+  const replaceDocument = useCallback((next: StudioDocument) => {
+    setHistory(h => ({ past: [...h.past, h.present].slice(-MAX_HISTORY), present: next, future: [], group: '', at: 0 }));
+  }, []);
   const undo = useCallback(() => setHistory(h => {
     if (!h.past.length) return h;
     const prev = h.past[h.past.length - 1];
@@ -206,5 +222,5 @@ export function useStudioDocument() {
     const timer = window.setTimeout(() => { saveLocalDocument(history.present); }, 450);
     return () => window.clearTimeout(timer);
   }, [history.present]);
-  return { doc: history.present, commit, undo, redo, canUndo: history.past.length > 0, canRedo: history.future.length > 0 };
+  return { doc: history.present, commit, undo, redo, replaceDocument, canUndo: history.past.length > 0, canRedo: history.future.length > 0 };
 }

@@ -22,7 +22,7 @@ function parseValue(value: string, type: VariableModel['type']): string {
 }
 
 export function initialValues(definitions: VariableModel[]): RuntimeValues {
-  const result: RuntimeValues = {};
+  const result: RuntimeValues = Object.create(null) as RuntimeValues;
   for (const definition of definitions) {
     if (!definition.key || Object.prototype.hasOwnProperty.call(result, definition.key)) continue;
     result[definition.key] = parseValue(definition.value, definition.type);
@@ -54,7 +54,7 @@ export function checkCondition(condition: BranchCondition | undefined, values: R
 }
 
 export function applyOperations(values: RuntimeValues, operations: VariableOperation[] | undefined, definitions: VariableModel[]): RuntimeValues {
-  const copy = { ...values };
+  const copy: RuntimeValues = Object.assign(Object.create(null) as RuntimeValues, values);
   for (const operation of operations || []) {
     const definition = definitions.find(v => v.key === operation.variableKey);
     if (!definition || !Object.prototype.hasOwnProperty.call(copy, definition.key)) continue;

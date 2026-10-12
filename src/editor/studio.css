@@ -270,6 +270,22 @@
 .studio-variable-record label { min-width:0; color:#8f8f9b; font-size:11px; display:flex; flex-direction:column; gap:8px; }
 .studio-variable-record .studio-var-delete { height:34px; width:27px; color:#8b8b96; border:1px solid #29292f; border-radius:7px; font-size:17px; }
 .studio-var-error { grid-column:1 / -1; color:#fa9898; font-size:11px; }
+.studio-var-references { grid-column:1 / -1; font-size:11px; color:#a3a3b5; }
+.studio-var-confirm { grid-column:1 / -1; border:1px solid #594249; padding:10px; border-radius:8px; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; background:#261b23; }
+.studio-var-confirm p { flex:1 1 100%; color:#e3b8b8; font-size:12px; margin:0; }
+.studio-variable-dialog .studio-var-confirm button { padding:5px 9px; border:1px solid #57434c; border-radius:6px; font-size:11px; }
+.studio-variable-dialog .studio-var-confirm button.destructive { border-color:#bc6472; color:#ffd0d0; }
+.studio-draft-import-dialog { position:fixed; z-index:230; left:50%; top:50%; transform:translate(-50%,-50%); width:min(430px,calc(100vw - 30px)); padding:24px; border:1px solid #44434a; border-radius:14px; color:#eaeaed; background:#1a1a20; box-shadow:0 25px 70px #000b; font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; }
+.studio-draft-import-dialog h2 { font-size:16px; margin:0 0 12px; }
+.studio-draft-import-dialog p { color:#bebec9; margin:9px 0; }
+.studio-draft-import-dialog small { color:#9696a3; }
+.studio-draft-import-filename { overflow-wrap:anywhere; background:#121216; border:1px solid #31313a; padding:8px 12px; border-radius:7px; }
+.studio-draft-import-stats { display:flex; gap:16px; color:#cccbd7; margin:12px 0; }
+.studio-draft-import-dialog footer { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+.studio-draft-import-dialog button { padding:7px 12px; border:1px solid #3e3d46; border-radius:7px; background:transparent; color:#fff; cursor:pointer; }
+.studio-draft-import-dialog button.primary { background:#ededf1; border-color:#ededf1; color:#101014; font-weight:600; }
+@media(max-width:800px) { .studio-main-actions .studio-draft-action { min-width:22px; width:22px; padding:0; } }
+
 .studio-vars-empty { display:flex; min-height:88px; justify-content:center; align-items:center; padding:15px; color:#797983; font-size:12px; border:1px solid #22222a; border-radius:12px; }
 .studio-var-help { margin-top:20px; padding:18px; background:#17171c; border:1px solid #25252e; border-radius:10px; color:#898995; font-size:12px; }
 .studio-var-help strong { color:#aaaab7; }
