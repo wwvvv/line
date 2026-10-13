@@ -94,7 +94,9 @@ test('ending settings modal previews styling and persists text and two button st
   await expect(preview.getByTestId('studio-local-ending-style')).toBeVisible();
   await expect(preview.getByRole('button',{name:'返回首页'})).toBeVisible();
   await preview.getByRole('button',{name:'保存记录'}).click();
-  await expect(preview.getByRole('status')).toContainText('游戏存档尚未接入');
+  await expect(preview.getByTestId('studio-save-load')).toBeVisible();
+  await expect(preview.getByRole('tab',{name:'存档',exact:true})).toHaveAttribute('aria-selected','true');
+  await preview.getByRole('button',{name:'取消',exact:true}).click();
   await preview.getByRole('button',{name:'关闭全局预览'}).click();
   await page.reload();
   await page.getByTestId('studio-node-ending').click();

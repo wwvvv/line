@@ -80,7 +80,7 @@ test('inline exit automatically creates a destination, crosses chapters, and end
   await expect(preview).toContainText('故事终于落幕');
   await expect(preview).toContainText('本地模拟结局');
   await expect(preview.getByTestId('studio-local-ending-style')).toBeVisible();
-  await expect(preview.getByRole('button', { name: '存档' })).toBeVisible();
+  await expect(preview.getByTestId('studio-local-ending-style').getByRole('button', { name: '存档', exact:true })).toBeVisible();
   await preview.getByRole('button', { name: '回退一步' }).click();
   await expect(preview).toContainText('第二幕');
   await preview.getByRole('button', { name: '回退一步' }).click();
