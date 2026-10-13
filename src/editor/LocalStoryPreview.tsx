@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { Edge } from '@xyflow/react';
 import { Icon } from '../components/Icon';
+import { normalizeEndingDesign } from './endingModel';
 import { beginPreview, currentPreviewNode, edgesForState, followEdge, followTarget, applyOperations, advanceChapter, chapterExitDestination } from './runtime';
 import type { PlayState } from './runtime';
 import type { ChapterModel, StudioNode, VariableModel } from './model';
@@ -18,6 +19,7 @@ export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const chapter = chapters.find(ch => ch.id === state.chapterId);
   const current = currentPreviewNode(chapter, state);
+  const ending = current?.data.kind === 'ending' ? normalizeEndingDesign(current.data.endingDesign) : null;
   const exitDestination = current?.data.kind === 'exit' ? chapterExitDestination(state, chapters) : undefined;
   const lines = current?.data.dialogues.filter(line => line.text.trim()) ?? [];
   const reading = current?.data.kind === 'base' && dialogueIndex < Math.max(0, lines.length - 1);
@@ -73,14 +75,26 @@ export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
             {current.data.kind === 'function' && current.data.functionButtons.length > 0 && <div className="studio-local-function-actions">
               {current.data.functionButtons.map(button => <button key={button.id} disabled={!button.targetId || !chapter?.nodes.some(n => n.id === button.targetId)} onClick={() => takeButton(button)}>{button.label || '未命名按钮'}</button>)}
             </div>}
-            {current.data.kind === 'ending' && <p className="studio-local-preview-ending">本地模拟结局 · 可以重新开始或退出预览。</p>}
+            {current.data.kind === 'ending' && ending && <section className="studio-local-ending-preview" data-testid="studio-local-ending-style" style={{backgroundColor:ending.backgroundColor}}>
+              <p className="studio-local-preview-ending">本地模拟结局 · 可重新开始，存档按钮仅为演示。</p>
+              <div className="studio-local-ending-buttons">
+                {(['restart','save'] as const).map(kind => {
+                  const config = ending.buttons[kind], style = config.states.default;
+                  return <button key={kind} style={{backgroundColor:style.fill,color:style.textColor,
+                    width:String(config.width)+'%',minHeight:Math.max(26,config.height*4),fontSize:config.fontSize,
+                    fontWeight:config.bold?700:400,boxShadow:style.shadow?'0 1px 8px #0006':'none',
+                    border:style.outline?'1px solid #aaa':'1px solid transparent'}}
+                    onClick={kind==='restart'?startOver:()=>setState(old=>({...old,message:'游戏存档尚未接入本地模拟，不能写入原站。'}))}>{config.label}</button>;
+                })}
+              </div>
+            </section>}
             {current.data.kind === 'exit' && <div className="studio-local-exit-summary" data-testid="studio-local-chapter-exit">
               <strong>章节出口</strong>
               <p>{exitDestination ? '当前章节已结束，目标章节：' + exitDestination.title :
                 current.data.exitTargetChapterId ? '目标章节已失效，请回到剧情树重新选择。' : '未配置目标章节，请先在剧情树中设置。'}</p>
             </div>}
             {reading ? <button className="studio-local-preview-next" onClick={() => setDialogueIndex(x => x + 1)}>下一句 →</button> :
-              current.data.kind === 'ending' ? <button className="studio-local-preview-next" onClick={startOver}>重新开始</button> :
+              current.data.kind === 'ending' ? null :
               current.data.kind === 'exit' ? <button className="studio-local-preview-next" data-testid="studio-local-advance-chapter"
                 disabled={!exitDestination} onClick={() => transition(advanceChapter(state, chapters, variables))}>
                 {exitDestination ? '进入 ' + exitDestination.title : '目标章节未设置'}

@@ -3,6 +3,7 @@ import type { ChapterModel, CharacterModel, SceneModel, StudioNodeData, Variable
 import type { WritingNotes } from './WritingStudio';
 import { isSafeVariableKey } from './variableIntegrity';
 import { normalizeFunctionStage, normalizeFunctionButtonVisual } from './functionStageModel';
+import { normalizeEndingDesign } from './endingModel';
 
 export interface StudioDocument {
   chapters: ChapterModel[];
@@ -75,6 +76,7 @@ function normalizeNodeData(input: unknown): StudioNodeData | null {
     functionButtons,
     counters: Array.isArray(input.counters) ? input.counters.filter(x => typeof x === 'string').slice(0, 30) : [],
     ...(kind === 'function' ? { functionStage: normalizeFunctionStage(input.functionStage, Array.isArray(input.counters) ? input.counters.filter(x => typeof x === 'string').slice(0, 30) : []) } : {}),
+    ...(kind === 'ending' ? { endingDesign: normalizeEndingDesign(input.endingDesign) } : {}),
   };
 }
 

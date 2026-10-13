@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   ReactFlow, Background, BackgroundVariant, Handle, Position,
@@ -19,16 +19,32 @@ function ChapterCard({ data, selected }: NodeProps) {
   </div>;
 }
 
-function PlotCard({ data, selected }: NodeProps) {
+const ExitNodeContext = createContext<{ chapters: { id: string; title: string }[]; currentChapterId: string; onTargetChange: (id: string, chapterId: string) => void } | null>(null);
+
+function PlotCard({ id, data, selected }: NodeProps) {
   const model = data as StudioNodeData;
+  const exit = useContext(ExitNodeContext);
+  if (model.kind === 'exit') {
+    const candidates = (exit?.chapters || []).filter(ch => ch.id !== exit?.currentChapterId);
+    const current = candidates.find(ch => ch.id === model.exitTargetChapterId);
+    return <div className={'studio-inline-exit ' + (selected ? 'selected' : '')} data-testid="studio-node-exit">
+      <Handle type="target" position={Position.Left} id="in" className="studio-handle" />
+      <small>收束至</small>
+      <select className="nodrag" aria-label="出口目标章节" value={current?.id || ''}
+        onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}
+        onChange={event => exit?.onTargetChange(id, event.target.value)}>
+        <option value="">{model.exitTargetChapterId ? '目标章节已失效' : '选择目标章节'}</option>
+        {candidates.map(ch => <option key={ch.id} value={ch.id}>{ch.title}</option>)}
+      </select>
+    </div>;
+  }
   return <div className={'studio-node-card studio-plot-card studio-kind-' + model.kind + ' ' + (selected ? 'selected' : '')} data-testid={'studio-node-' + model.kind}>
     <Handle type="target" position={Position.Left} id="in" className="studio-handle" />
-    <h4>{model.kind === 'video' && <span className="studio-kind-indicator video">视</span>}{model.kind === 'function' && <span className="studio-kind-indicator function">功能</span>}{model.kind === 'exit' && <span className="studio-kind-indicator exit">出口</span>}{model.kind === 'ending' && <span className="studio-kind-indicator ending">结局</span>}{model.title}</h4>
+    <h4>{model.kind === 'video' && <span className="studio-kind-indicator video">视</span>}{model.kind === 'function' && <span className="studio-kind-indicator function">功能</span>}{model.kind === 'ending' && <span className="studio-kind-indicator ending">结局</span>}{model.title}</h4>
     {model.outline && <p>{model.outline}</p>}
     {model.kind === 'function' && <small>{model.functionButtons.length} 按钮 · {model.counters.length} 计数器</small>}
-    {model.kind === 'exit' && <small>{model.exitTargetChapterId ? '目标章节已配置' : '目标章节待设置'}</small>}
     {model.kind === 'ending' && <small>终止剧情</small>}
-    {model.kind !== 'exit' && model.kind !== 'ending' && <Handle type="source" position={Position.Right} id="out" className="studio-handle" />}
+    {model.kind !== 'ending' && <Handle type="source" position={Position.Right} id="out" className="studio-handle" />}
   </div>;
 }
 
@@ -36,6 +52,8 @@ const nodeTypes: NodeTypes = { chapter: ChapterCard, story: PlotCard };
 
 interface Props {
   chapter: ChapterModel;
+  chapters: ChapterModel[];
+  onExitTargetChange: (nodeId: string, chapterId: string) => void;
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   onSelectEdge: (id: string | null) => void;
@@ -47,7 +65,7 @@ interface Props {
   onLayout: () => void;
 }
 
-export function StoryCanvas({ chapter, selectedNodeId, selectedEdgeId, onSelectEdge, onSelect, onNodesChange, onEdgesChange, onConnect, onAddNode, onLayout }: Props) {
+export function StoryCanvas({ chapter, chapters, onExitTargetChange, selectedNodeId, selectedEdgeId, onSelectEdge, onSelect, onNodesChange, onEdgesChange, onConnect, onAddNode, onLayout }: Props) {
   const [instance, setInstance] = useState<ReactFlowInstance<StudioNode, Edge> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [annotations, setAnnotations] = useState(false);
@@ -66,6 +84,7 @@ export function StoryCanvas({ chapter, selectedNodeId, selectedEdgeId, onSelectE
   }
 
   return <div className={'studio-graph-wrap ' + (expanded ? 'expanded' : '')} data-testid="studio-graph">
+    <ExitNodeContext.Provider value={{ chapters, currentChapterId: chapter.id, onTargetChange: onExitTargetChange }}>
     <ReactFlow<StudioNode, Edge>
       key={chapter.id}
       nodes={chapter.nodes}
@@ -83,7 +102,7 @@ export function StoryCanvas({ chapter, selectedNodeId, selectedEdgeId, onSelectE
       fitViewOptions={{ padding: .28, maxZoom: 1 }}
       minZoom={.3}
       maxZoom={2}
-      defaultEdgeOptions={{ type: 'smoothstep', style: { stroke: '#787887', strokeWidth: 1.7 } }}
+      defaultEdgeOptions={{ type: 'smoothstep', interactionWidth: 40, style: { stroke: '#787887', strokeWidth: 1.7 } }}
       connectionLineStyle={{ stroke: '#8d8a9e', strokeWidth: 1.7 }}
       nodesDraggable
       nodesConnectable
@@ -93,6 +112,7 @@ export function StoryCanvas({ chapter, selectedNodeId, selectedEdgeId, onSelectE
     >
       <Background variant={BackgroundVariant.Dots} color="#313037" gap={20} size={1} />
     </ReactFlow>
+    </ExitNodeContext.Provider>
     <div className="studio-canvas-actions">
       <button onClick={() => { setExpanded(!expanded); setContext(null); }}><Icon name="layout-grid" size={13} />{expanded ? '退出全屏' : '全屏展示'}</button>
       <button aria-pressed={annotations} onClick={() => setAnnotations(!annotations)}><Icon name="square-pen" size={13} />{annotations ? '隐藏批注' : '显示批注'}</button>

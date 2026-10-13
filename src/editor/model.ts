@@ -27,6 +27,19 @@ export interface FunctionStage {
   backgroundColor: string; transition: string; showBackButton: boolean;
   counters: FunctionCounterVisual[]; texts: FunctionTextVisual[]; media: FunctionMediaVisual[];
 }
+export type EndingButtonState = 'default' | 'hover' | 'click';
+export interface EndingRect { x: number; y: number; width: number; height: number }
+export interface EndingAppearance { fill: string; textColor: string; outline: boolean; shadow: boolean }
+export interface EndingButton {
+  label: string; width: number; height: number; fontSize: number; bold: boolean;
+  textBox: EndingRect; align: 'left' | 'center' | 'right'; verticalAlign: 'top' | 'middle' | 'bottom';
+  states: Record<EndingButtonState, EndingAppearance>;
+}
+export interface EndingDesign {
+  backgroundColor: string; textColor: string; fontSize: number; bold: boolean;
+  textBox: EndingRect; align: 'left' | 'center' | 'right'; verticalAlign: 'top' | 'middle' | 'bottom';
+  buttons: { restart: EndingButton; save: EndingButton };
+}
 export interface StoryEdgeData extends Record<string, unknown> { condition?: BranchCondition; operations?: VariableOperation[]; label?: string }
 export interface DialogueLine { id: string; speaker: string; text: string }
 export interface StudioNodeData extends Record<string, unknown> {
@@ -49,6 +62,7 @@ export interface StudioNodeData extends Record<string, unknown> {
   videoUrl: string;
   functionButtons: FunctionButton[];
   functionStage?: FunctionStage;
+  endingDesign?: EndingDesign;
   counters: string[];
 }
 export type StudioNode = Node<StudioNodeData>;
@@ -89,7 +103,7 @@ export function createStoryNode(kind: NodeKind, index: number): StudioNode {
   const label = kind === 'base' ? '（基础节点：待写）' :
     kind === 'video' ? '（视频节点：待添加）' :
     kind === 'function' ? '（功能节点：待写）' :
-    kind === 'exit' ? '（章节出口：待连接）' : '（结局：待写）';
+    kind === 'exit' ? '（章节出口：待连接）' : '新结局' + Math.max(1, index);
   return { id: nextId(kind), type: 'story', position: { x: 450 + Math.max(0, index - 1) * 330, y: 250 }, data: blankData(kind, label) };
 }
 

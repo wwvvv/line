@@ -69,6 +69,12 @@
 .studio-chapter-card { width:320px; min-height:130px; background:#2a1e3c; border-color:#493063; }
 .studio-node-card.selected { border-color:var(--studio-accent); box-shadow:0 0 0 1px #16d9ea,0 0 20px #09d8ee44; }
 .studio-plot-card { width:260px; }
+/* The source Chapter Exit is an inline dropdown node, not the ordinary inspector. */
+.studio-inline-exit { position:relative; width:160px; min-height:66px; display:flex; flex-direction:column; gap:5px; justify-content:center; padding:9px 11px; border:1px solid #383840; border-radius:8px; background:#19191d; box-shadow:0 5px 15px #0008; cursor:grab; }
+.studio-inline-exit.selected { border-color:#888399; }
+.studio-inline-exit small { color:#d2c4e6; font-size:10px; }
+.studio-inline-exit select { width:100%; min-height:27px; padding:4px 8px; color:#eeeef3; border:1px solid #29292e; border-radius:5px; background:#0f0f12; font-size:11px; cursor:pointer; }
+.studio-inline-exit select:focus-visible { outline:1px solid #9a80c7; }
 .studio-graph-wrap .studio-handle { width:11px; height:11px; border:1px solid #777985; background:#b2b2be; border-radius:50%; }
 .studio-canvas-actions { position:absolute; top:15px; right:16px; z-index:8; display:flex; flex-wrap:wrap; gap:7px; }
 .studio-canvas-actions button { padding:7px 11px; border:1px solid #2d2d32; border-radius:8px; background:#222228e8; color:#aeb0bb; font-size:12px; }
@@ -333,6 +339,9 @@
 .studio-kind-indicator.exit { background:#43315e; color:#dcbefa; }
 .studio-kind-indicator.ending { background:#503a31; color:#ffd0b3; }
 .studio-local-preview-end,.studio-local-preview-ending { color:#aaa4b0; text-align:center; }
+.studio-local-ending-preview { width:min(580px,100%); display:flex; flex-direction:column; align-items:center; gap:15px; padding:22px 12px; border:1px solid #2c2b32; border-radius:9px; }
+.studio-local-ending-buttons { width:100%; display:flex; gap:10px; flex-direction:column; align-items:center; }
+.studio-local-ending-buttons button { border-radius:999px!important; padding:6px 12px; cursor:pointer; }
 .studio-local-preview-placeholder { display:flex; align-items:center; flex-direction:column; color:#9f9eaa; }
 .studio-local-preview-video { display:flex; flex-direction:column; align-items:center; gap:5px; }
 .studio-local-preview-video video { max-height:260px; max-width:min(580px,100%); }

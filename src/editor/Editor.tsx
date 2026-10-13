@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon';
 import { StoryCanvas } from './StoryCanvas';
 import { StudioInspector } from './StudioInspector';
 import { FunctionStageEditor } from './FunctionStageEditor';
+import { EndingStageEditor } from './EndingStageEditor';
 import { EdgeInspector } from './EdgeInspector';
 import { VariableDialog } from './VariableDialog';
 import { LocalStoryPreview } from './LocalStoryPreview';
@@ -43,6 +44,7 @@ export function Editor() {
   const { chapters, activeChapterId, variables, characters, scenes, writingNotes } = doc;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [functionEditorId, setFunctionEditorId] = useState<string | null>(null);
+  const [endingEditorId, setEndingEditorId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [nodeMenuOpen, setNodeMenuOpen] = useState(false);
   const [variableOpen, setVariableOpen] = useState(false);
@@ -93,10 +95,12 @@ export function Editor() {
   const activeChapter = chapters.find(chapter => chapter.id === activeChapterId) || null;
   const selected = activeChapter?.nodes.find(item => item.id === selectedNodeId);
   const editingFunctionNode = activeChapter?.nodes.find(item => item.id === functionEditorId && item.data.kind === 'function');
+  const editingEndingNode = activeChapter?.nodes.find(item => item.id === endingEditorId && item.data.kind === 'ending');
   function selectStoryNode(id: string | null) {
     setSelectedNodeId(id);
-    if (id && activeChapter?.nodes.find(item => item.id === id)?.data.kind === 'function') setFunctionEditorId(id);
-    else if (!id) setFunctionEditorId(null);
+    const kind = id ? activeChapter?.nodes.find(item => item.id === id)?.data.kind : undefined;
+    setFunctionEditorId(kind === 'function' && id ? id : null);
+    setEndingEditorId(kind === 'ending' && id ? id : null);
   }
   const selectedEdge = activeChapter?.edges.find(item => item.id === selectedEdgeId);
 
@@ -107,17 +111,22 @@ export function Editor() {
   }
   function addNode(kind: NodeKind) {
     if (!activeChapter) { notify('请先新建章节，再为章节添加剧情节点。'); setNodeMenuOpen(false); return; }
+    if (kind === 'exit' && chapters.length >= 50) { notify('最多支持 50 个本地章节，无法自动创建出口目标。'); return; }
     const item = createStoryNode(kind, activeChapter.nodes.length);
-    commit(d => ({ ...d, chapters: d.chapters.map(ch => {
+    // Observed source behavior: adding an exit creates the next chapter automatically.
+    const createdChapter = kind === 'exit' ? createChapter(chapters.length + 1) : null;
+    if (createdChapter) item.data.exitTargetChapterId = createdChapter.id;
+    commit(d => ({ ...d, chapters: (createdChapter ? [...d.chapters, createdChapter] : d.chapters).map(ch => {
       if (ch.id !== activeChapter.id) return ch;
       // Source observation: adding a later node does not automatically connect it.
       // For an empty chapter only, attach the first node to the chapter entry.
-      const first = ch.nodes.length === 1 && ch.nodes[0].data.kind === 'chapter';
+      const first = ch.nodes.length === 1 && ch.nodes[0].data.kind === 'chapter' && kind !== 'exit' && kind !== 'ending';
       const edges = first ? [...ch.edges, { id: nextId('edge'), source: ch.nodes[0].id, target: item.id, sourceHandle: 'out', targetHandle: 'in', type: 'smoothstep', style: { stroke: '#777683', strokeWidth: 1.8 } }] : ch.edges;
       return { ...ch, nodes: [...ch.nodes, item], edges };
     }) }));
     setSelectedNodeId(item.id); setSelectedEdgeId(null); setNodeMenuOpen(false);
     if (kind === 'function') setFunctionEditorId(item.id);
+    if (kind === 'ending') setEndingEditorId(item.id);
   }
 
   const updateNode = useCallback((id: string, patch: Partial<StudioNodeData>) => {
@@ -255,12 +264,12 @@ export function Editor() {
             {nodeMenuOpen && <div className="studio-node-menu" role="menu"><small>新建节点类型</small>{newNodeKinds.map((kind,index) => <button key={kind} role="menuitem" onClick={() => addNode(kind)}><strong>{index < 3 ? '添加' + nodeKindMeta[kind].title : nodeKindMeta[kind].title}</strong><small>{nodeKindMeta[kind].description}</small></button>)}</div>}
           </div>
           <button className="studio-plain-button" aria-label="变量设置" onClick={() => { setVariableOpen(true); setNodeMenuOpen(false); }}><Icon name="sparkles" size={12}/>变量设置（{variables.length}）</button>
-          <span className="studio-story-count">{activeChapter ? activeChapter.title + ' · ' + Math.max(0, activeChapter.nodes.length-1) + ' 节点' : '（暂无章节）'}</span>
+          <span className="studio-story-count">{activeChapter ? activeChapter.title + ' · ' + activeChapter.nodes.filter(node => ['base','video','function'].includes(node.data.kind)).length + ' 节点' + (activeChapter.nodes.some(node => node.data.kind === 'ending') ? ' · ' + activeChapter.nodes.filter(node => node.data.kind === 'ending').length + ' 结局' : '') : '（暂无章节）'}</span>
         </div>
         {activeChapter ? <div className="studio-story-canvas">
-          <StoryCanvas chapter={activeChapter} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={selectStoryNode} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
+          <StoryCanvas chapter={activeChapter} chapters={chapters} onExitTargetChange={(id, chapterId) => updateNode(id, { exitTargetChapterId: chapterId })} selectedNodeId={selectedNodeId} selectedEdgeId={selectedEdgeId} onSelectEdge={setSelectedEdgeId} onSelect={selectStoryNode} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onAddNode={addNode} onLayout={arrangeNodes}/>
         </div> : <div className="studio-empty-story">暂无章节 · 上方新建章节后开始</div>}
-        {selected && selected.data.kind !== 'function' && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} chapters={chapters} currentChapterId={activeChapter.id} onNavigateChapter={chapterId => { commit(d => ({ ...d, activeChapterId: chapterId }), 'navigate-exit-target'); setSelectedNodeId(null); setSelectedEdgeId(null); }} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
+        {selected && selected.data.kind !== 'function' && selected.data.kind !== 'exit' && selected.data.kind !== 'ending' && activeChapter && <StudioInspector key={selected.id} node={selected} nodes={activeChapter.nodes} chapters={chapters} currentChapterId={activeChapter.id} onNavigateChapter={chapterId => { commit(d => ({ ...d, activeChapterId: chapterId }), 'navigate-exit-target'); setSelectedNodeId(null); setSelectedEdgeId(null); }} scenes={scenes} variables={variables} onChange={patch => updateNode(selected.id, patch)} onLink={target => onLinkNode(selected.id, target)} onVideoFile={file => onVideoFile(selected.id, file)} onPreview={() => setGlobalPreview(true)} onDelete={() => deleteStoryNode(selected.id)} onClose={() => setSelectedNodeId(null)} notify={notify}/>}
         {selectedEdge && activeChapter && <EdgeInspector key={selectedEdge.id} edge={selectedEdge} nodes={activeChapter.nodes} variables={variables} onChange={patch => onEdgeDataChange(selectedEdge.id, patch)} onDelete={() => deleteConnection(selectedEdge.id)} onClose={() => setSelectedEdgeId(null)}/>}
         {editingFunctionNode && activeChapter && <FunctionStageEditor key={editingFunctionNode.id}
           node={editingFunctionNode} otherNodes={activeChapter.nodes} variables={variables}
@@ -268,6 +277,11 @@ export function Editor() {
           onClose={() => { setFunctionEditorId(null); setSelectedNodeId(null); }}
           onDelete={() => { deleteStoryNode(editingFunctionNode.id); setFunctionEditorId(null); }}
           onPreview={() => setGlobalPreview(true)} notify={notify}/>}
+        {editingEndingNode && <EndingStageEditor key={editingEndingNode.id}
+          node={editingEndingNode} onSave={patch => updateNode(editingEndingNode.id, patch)}
+          onClose={() => { setEndingEditorId(null); setSelectedNodeId(null); }}
+          onDelete={() => { deleteStoryNode(editingEndingNode.id); setEndingEditorId(null); }}
+          notify={notify}/>}
       </section>}
       {/* Keep non-graph workspaces mounted when tabs switch; draft settings must not be lost. */}
       <div className="studio-pane" style={{ display: tab === 'writing' ? 'flex' : 'none' }}>
