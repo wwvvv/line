@@ -48,3 +48,43 @@
 .player-pending, .player-media-error { position: absolute; inset: 0; background: #000a; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 12px; }
 .player-media-error button { text-decoration: underline; }
 @media (max-width: 640px) { .player-stats { gap: 8px; } }
+.player-load-confirm:not(:disabled) { opacity: 1; cursor: pointer; }
+.player-slot:not(:disabled) { cursor: pointer; }
+.player-slot[aria-pressed="true"] { outline: 2px solid #ac97d3; outline-offset: -2px; border-radius: 5px; }
+.player-slot span { flex-direction: column; }
+.player-slot small { font-size: .8em; font-weight: 400; }
+.player-slot:not(:disabled) span { opacity: .8; }
+.player-overwrite { position: absolute; inset: 0; z-index: 5; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; background: #08090ff2; font-size: 14px; }
+.player-overwrite p { flex-basis: 100%; text-align: center; }
+.player-overwrite button { padding: 8px 16px; border: 1px solid #ac97d3; border-radius: 6px; }
+.player-scene-advance { position: absolute; inset: 0; width: 100%; height: 100%; }
+.player-scene-advance:focus-visible { outline: 2px solid #ac97d3; outline-offset: -3px; }
+.player-dialogue { position: absolute; left: 2%; top: 74%; width: 96%; aspect-ratio: 6.03774 / 1; background: url('/reference/player/dialogue.webp') center / 100% 100%; pointer-events: none; }
+.player-dialogue p { position: absolute; left: 6%; top: 22%; width: 90%; height: 62%; margin: 0; white-space: pre-line; color: #f4f4f5; font-size: calc(17px * var(--player-scale)); line-height: 1.7; }
+.player-dialogue-hint { position: absolute; right: 1%; bottom: 0; font-size: calc(12px * var(--player-scale)); opacity: .45; }
+.player-game-menu { position: absolute; right: 3%; top: 3%; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #ffffff26; border-radius: 50%; background: #0008; font-size: 14px; color: #ccc; }
+.player-menu-load { left: 75.1316%; top: 25.5338%; width: 24%; }
+.player-menu-save { left: 78.6169%; top: 46%; width: 24%; }
+.player-menu-restart { left: 77.4047%; top: 73.2161%; width: 24%; }
+.player-menu-return { left: 92.9267%; top: 92.5973%; width: 10%; }
+.player-typewriter-toggle, .player-text-speed { position: absolute; transform: translate(-50%,-50%); font-size: calc(13px * var(--player-scale)); line-height: 1.3; color: white; }
+.player-typewriter-toggle { left: 8.71055%; top: 77.2161%; width: 10%; }
+.player-typewriter-toggle > span { display: block; margin-bottom: calc(8px * var(--player-scale)); }
+.player-typewriter-toggle [role="radiogroup"] { display: flex; gap: calc(8px * var(--player-scale)); }
+.player-typewriter-toggle button { flex: 1; padding: calc(9px * var(--player-scale)) 0; border-radius: 4px; background: #b4a7cdb3; font-weight: 600; }
+.player-typewriter-toggle button[aria-checked="true"] { background: #ac97d3; }
+.player-text-speed { left: 21.2105%; top: 86.7161%; width: 35%; }
+.player-text-speed > span { display: flex; justify-content: space-between; }
+.player-text-speed input { display: block; width: 100%; height: calc(18px * var(--player-scale)); margin: calc(8px * var(--player-scale)) 0 0; accent-color: #ac97d2; cursor: pointer; }
+.player-text-speed input { appearance: none; background: transparent; padding: 0; border: 0; }
+.player-text-speed input::-webkit-slider-runnable-track { height: calc(6px * var(--player-scale)); border-radius: 99px; background: linear-gradient(to right, #ac97d2 0 var(--reading-fill), #626175 var(--reading-fill) 100%); }
+.player-text-speed input::-webkit-slider-thumb { appearance: none; width: calc(18px * var(--player-scale)); height: calc(18px * var(--player-scale)); margin-top: calc(-6px * var(--player-scale)); border: 2px solid #fff; border-radius: 50%; background: #ac97d2; }
+.player-text-speed input:disabled { opacity: .5; cursor: default; }
+@media (max-width: 640px) { .player-game-menu { width: 28px; height: 28px; } }
+.player-game-menu-screen { position: absolute; inset: 0; }
+.player-restart-backdrop { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .4); backdrop-filter: blur(16px); }
+.player-restart-dialog { width: 320px; max-width: 100%; padding: 20px; border-radius: 12px; background: rgb(0 0 0 / .3); backdrop-filter: blur(16px); font-size: 14px; line-height: 1.6; }
+.player-restart-dialog p { margin: 0 0 16px; text-align: center; }
+.player-restart-dialog > div { display: flex; gap: 10px; }
+.player-restart-dialog button { flex: 1; height: 40px; border-radius: 8px; background: #ffffff33; }
+.player-restart-dialog button:last-child { color: #111; background: #fafafa; }

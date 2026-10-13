@@ -62,7 +62,7 @@ test('opening uses only local HLS and plays the captured clip', async ({ page },
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     const url = request.url();
-    if (/^https?:/.test(url) && !['web','localhost','127.0.0.1'].includes(new URL(url).hostname)) external.push(url);
+    if (/^https?:/.test(url) && new URL(url).origin !== new URL(info.project.use.baseURL as string).origin) external.push(url);
     if (url.includes('/reference/player/opening/segment-')) segments.push(url);
   });
   await page.goto(`/?still=1&work=${id}`);
@@ -73,6 +73,8 @@ test('opening uses only local HLS and plays the captured clip', async ({ page },
   expect(duration).toBeGreaterThan(6.9); expect(duration).toBeLessThan(7.6);
   await video.evaluate(element => { (element as HTMLVideoElement).pause(); });
   await screenshot(page, 'opening', info.project.name);
+  await page.getByRole('button', { name: '继续剧情' }).click();
+  await expect(page.locator('.player-dialogue p')).toHaveText('无人关心的插曲。\n正如同，如今的人生。');
   await page.getByRole('button', { name: '继续剧情' }).click();
   await expect(page.locator('.toast')).toContainText('后续剧情与分支尚未实现');
   expect(segments.length).toBeGreaterThan(0);

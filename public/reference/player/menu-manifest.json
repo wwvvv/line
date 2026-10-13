@@ -1,0 +1,110 @@
+{
+  "source": "https://line.cece.com/?work=prd_01M1WTBSGYKTTYXS1JB9WAJBMV",
+  "capturedAt": "2026-10-13T03:09:27.8142006Z",
+  "purpose": "Private local visual reconstruction; public rendered assets, no rights transferred.",
+  "media": [
+    {
+      "file": "menu-background.webp",
+      "source": "https://storyline.cece.com/prod/storyline/screen-bg-poster/ses_c9d20c07-393/menu_screen_386fc947.jpg.webp",
+      "bytes": 302024,
+      "sha256": "c69eb325eccac171a8b9a31abba4bc2107ac898dcf25e183eb05437951c09bfc"
+    },
+    {
+      "file": "menu-load.webp",
+      "source": "https://storyline.cece.com/prod/assets/7d/7d9597fbdce14775c9aa5f1feea2a063911ad88a000c4c024c9110da46aa1070.png.webp",
+      "bytes": 230632,
+      "sha256": "165265a09add0efd8009b1d3e8a99f2c29b4c5a79c3ee56a98320d83758023a6"
+    },
+    {
+      "file": "menu-load-hover.webp",
+      "source": "https://storyline.cece.com/prod/assets/25/2553d99c3dcb7bd2e624a04d75cede7c4a7f3b6c95883c8cbc875f4f985fa2f3.png.webp",
+      "bytes": 216142,
+      "sha256": "87c230686666fd4a49b9957d748d6a06de73227da607321171b09c00d2d8c444"
+    },
+    {
+      "file": "menu-save.webp",
+      "source": "https://storyline.cece.com/prod/assets/47/47939fd6a4171803919e1ad723845a90bb924bc705b477f036ad07687e4cd253.png.webp",
+      "bytes": 238038,
+      "sha256": "5531d6b0f7c0094d515df3157481a2cf0771e12d006f69c878c10027465939ae"
+    },
+    {
+      "file": "menu-save-hover.webp",
+      "source": "https://storyline.cece.com/prod/assets/3d/3d16bc44e05589fcdf929164f76e23c7ba4cd2ef5bd5f3982d899802df670a1d.png.webp",
+      "bytes": 212820,
+      "sha256": "44f21ad586de68675cfa4d5d110e726a8ae9b325223060b8a6e8ac2f3da1b0a9"
+    },
+    {
+      "file": "menu-restart.webp",
+      "source": "https://storyline.cece.com/prod/assets/d3/d3f5b2031777c76ee120ad987454d38840d147627a71488dfdc3655695082195.png.webp",
+      "bytes": 255240,
+      "sha256": "cee0b72089ec814fab0e49e799ee51516fab04339288cb7ad9c706e9bbaead76"
+    },
+    {
+      "file": "menu-restart-hover.webp",
+      "source": "https://storyline.cece.com/prod/assets/f7/f7eb0088390324b2f9ba7846d84c9058eaf286d85b74d3ecd67118288cb367ff.png.webp",
+      "bytes": 237028,
+      "sha256": "02ca3b2bc522428797e72c624986ef3cedf78c057a0661de15efa4c612d3f5a0"
+    },
+    {
+      "file": "menu-return.webp",
+      "source": "https://storyline.cece.com/prod/assets/6e/6effe64f27add2d8521665be3f1a0a58d5368f33d8a96b837525996f81c1a7ea.png.webp",
+      "bytes": 61654,
+      "sha256": "4077d6eef2e8a352b92362fd787054cc0103f79c0256602599acc09d4bd6e380"
+    },
+    {
+      "file": "menu-return-hover.webp",
+      "source": "https://storyline.cece.com/prod/assets/f2/f2e345858d1f1f62e35b87cdafe67c76c7d8c577dcf0d8fd19723a43338a747b.png.webp",
+      "bytes": 61990,
+      "sha256": "dca5d5982eeccd718e3e24208df8b521f442c1e3293504a1d1acce1f3466c0ce"
+    },
+    {
+      "file": "dialogue.webp",
+      "source": "https://storyline.cece.com/prod/assets/58/5851604bc255cab4409ae621c2910b67c19ee5de8356897a6651f6d76c451e05.png.webp",
+      "bytes": 174646,
+      "sha256": "092835cae9b78313e3290632304ef3547258ee48d72b99dc54c06a41d72433b4"
+    },
+    {
+      "file": "menu-loop/index.m3u8",
+      "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8",
+      "duration": 10.14,
+      "segments": [
+        {
+          "file": "segment-00.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00000.ts",
+          "bytes": 618332,
+          "sha256": "f1cf7264a5b4bf12837108e30a71f53b5697e76594eab25acd3e3b7f2e42fe4c"
+        },
+        {
+          "file": "segment-01.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00001.ts",
+          "bytes": 799752,
+          "sha256": "c9234418f8492702071b0758735c303fa318d8d3f6417b404356b19c3e9a7e34"
+        },
+        {
+          "file": "segment-02.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00002.ts",
+          "bytes": 899956,
+          "sha256": "39c21653d647c39b7358eb0bd0f2f11d926e2cdce3d4ff13a8fc8203029f2505"
+        },
+        {
+          "file": "segment-03.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00003.ts",
+          "bytes": 798060,
+          "sha256": "88437c98e7fbafdb8bffc3e0223f62f24e61a51f2b232835d6e0b2de7278afaa"
+        },
+        {
+          "file": "segment-04.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00004.ts",
+          "bytes": 792608,
+          "sha256": "d1d0aa61922207fc2108b941c7a96d52b0159ed4867af9e445b207313b27d58a"
+        },
+        {
+          "file": "segment-05.ts",
+          "source": "https://storyline.cece.com/prod/streams/66d21fa31dea4e784e90910f607cef4157a4168c75fb89c05321f9cbefc20192/720p/index.m3u8-00005.ts",
+          "bytes": 129908,
+          "sha256": "a7511f60c727756b97082227e072ca72dc38636391baeeb511cd25230c6d4ab3"
+        }
+      ]
+    }
+  ]
+}
