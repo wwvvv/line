@@ -52,6 +52,13 @@
   width:min(340px,calc(100% - 30px)); aspect-ratio:9/16; min-height:465px; margin-inline:auto;
 }
 .studio-preview-shell.studio-preview-portrait .studio-local-preview-chapter {top:12px;}
+/* The game scene owns its aspect ratio; surrounding simulator content grows naturally. */
+.studio-preview-shell.studio-preview-portrait .studio-local-preview-stage,
+.studio-preview-shell.studio-preview-landscape .studio-local-preview-stage {aspect-ratio:auto;height:auto;justify-content:flex-start;}
+.studio-preview-shell .studio-local-preview-stage > * {flex-shrink:0;max-width:100%;}
+.studio-preview-shell .studio-local-preview-chapter {position:static;align-self:flex-start;}
+.studio-preview-shell .studio-local-preview-stage h2 {margin:0;overflow-wrap:anywhere;}
+.studio-preview-shell .studio-local-preview-outline {margin:0;overflow-wrap:anywhere;}
 .studio-local-game-scene {position:relative;flex-shrink:0;overflow:hidden;box-sizing:border-box;width:100%;aspect-ratio:16/9;background:#111111;border:1px solid #25252d;border-radius:8px;}
 .studio-local-game-scene.portrait {width:min(340px,100%);aspect-ratio:9/16;}
 .studio-save-load-panel { position:relative; padding:12px 16px 18px; min-height:500px; color:#efeff5; }

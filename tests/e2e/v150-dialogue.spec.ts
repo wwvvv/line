@@ -198,6 +198,22 @@ test('observed dialogue defaults fit both stage orientations and long text remai
     await expect(scene.getByTestId('studio-game-dialogue-speaker')).toHaveText('长篇旁白');
     await expect(scene.getByTestId('studio-game-dialogue')).not.toHaveAttribute('data-editing', 'true');
     await expectLongTextReadable(scene.getByTestId('studio-game-dialogue-region'));
+    const layout = await preview.evaluate(dialog => {
+      const bounds = (selector: string) => dialog.querySelector(selector)!.getBoundingClientRect();
+      const nav = bounds('.studio-preview-module-nav'), stage = bounds('.studio-local-preview-stage');
+      const chapter = bounds('.studio-local-preview-chapter'), title = bounds('.studio-local-preview-stage h2');
+      const scene = bounds('.studio-local-game-scene'), choices = bounds('.studio-local-preview-choices');
+      const footer = bounds('.studio-local-preview-foot');
+      return { stageTop: stage.top, navBottom: nav.bottom, titleTop: title.top, chapterBottom: chapter.bottom,
+        sceneTop: scene.top, titleBottom: title.bottom, choicesTop: choices.top, sceneBottom: scene.bottom,
+        footerTop: footer.top, stageBottom: stage.bottom, sceneWidth: scene.width, sceneHeight: scene.height };
+    });
+    expect(layout.stageTop).toBeGreaterThanOrEqual(layout.navBottom);
+    expect(layout.titleTop).toBeGreaterThanOrEqual(layout.chapterBottom);
+    expect(layout.sceneTop).toBeGreaterThanOrEqual(layout.titleBottom);
+    expect(layout.choicesTop).toBeGreaterThanOrEqual(layout.sceneBottom);
+    expect(layout.footerTop).toBeGreaterThanOrEqual(layout.stageBottom);
+    expect(layout.sceneWidth / layout.sceneHeight).toBeCloseTo(orientation === '竖屏' ? 9 / 16 : 16 / 9, 2);
   }
   await capture(page, info, 'long-runtime');
 });
