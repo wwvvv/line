@@ -4,16 +4,25 @@
  */
 export type ScreenButtonKey = 'start' | 'load' | 'save' | 'restart' | 'back';
 export type ScreenMode = 'start' | 'menu';
+export type ScreenButtonState = 'default' | 'hover' | 'click';
+
+export interface ScreenButtonAppearance {
+  fill: string;
+  foreground: string;
+  shadow: boolean;
+}
 
 export interface ScreenButtonDesign {
   label: string;
-  fill: string;
-  foreground: string;
   width: number;
   height: number;
   fontSize: number;
   bold: boolean;
-  shadow: boolean;
+  states: {
+    default: ScreenButtonAppearance;
+    hover: Partial<ScreenButtonAppearance>;
+    click: Partial<ScreenButtonAppearance>;
+  };
 }
 
 export interface ScreenDesign {
@@ -27,8 +36,10 @@ export interface ScreenDesign {
   buttons: Record<ScreenButtonKey, ScreenButtonDesign>;
 }
 
+const validColor = (raw: unknown): raw is string =>
+  typeof raw === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw);
 const color = (raw: unknown, fallback: string) =>
-  typeof raw === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw) ? raw.toLowerCase() : fallback;
+  validColor(raw) ? raw.toLowerCase() : fallback;
 const boundedText = (raw: unknown, fallback: string, max: number) =>
   typeof raw === 'string' ? raw.slice(0, max) : fallback;
 const boundedNumber = (raw: unknown, fallback: number, min: number, max: number) =>
@@ -37,7 +48,31 @@ const object = (raw: unknown): Record<string, unknown> =>
   raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
 
 function button(label: string, fill: string, foreground: string, width: number, height: number, fontSize: number, bold = false, shadow = false): ScreenButtonDesign {
-  return { label, fill, foreground, width, height, fontSize, bold, shadow };
+  return { label, width, height, fontSize, bold,
+    states: { default: { fill, foreground, shadow }, hover: {}, click: {} } };
+}
+
+export function screenButtonAppearance(button: ScreenButtonDesign, state: ScreenButtonState): ScreenButtonAppearance {
+  return state === 'default' ? button.states.default : { ...button.states.default, ...button.states[state] };
+}
+
+function normalizeAppearance(raw: unknown, fallback: ScreenButtonAppearance): ScreenButtonAppearance {
+  const input = object(raw);
+  return {
+    fill: color(input.fill, fallback.fill),
+    foreground: color(input.foreground, fallback.foreground),
+    shadow: typeof input.shadow === 'boolean' ? input.shadow : fallback.shadow,
+  };
+}
+
+function normalizeOverride(raw: unknown): Partial<ScreenButtonAppearance> {
+  const input = object(raw);
+  // Keep only valid overrides. Missing or malformed fields inherit the default.
+  return {
+    ...(validColor(input.fill) ? { fill: input.fill.toLowerCase() } : {}),
+    ...(validColor(input.foreground) ? { foreground: input.foreground.toLowerCase() } : {}),
+    ...(typeof input.shadow === 'boolean' ? { shadow: input.shadow } : {}),
+  };
 }
 
 export function defaultScreenDesign(): ScreenDesign {
@@ -74,15 +109,20 @@ export function normalizeScreenDesign(raw: unknown): ScreenDesign {
   for (const key of ['start','load','save','restart','back'] as const) {
     const input = object(buttons[key]);
     const base = fallback.buttons[key];
+    const states = object(input.states);
+    // v1.0 stores one flat appearance; retain it as the default when migrating.
+    const legacy = normalizeAppearance(input, base.states.default);
     result.buttons[key] = {
       label: boundedText(input.label, base.label, 140),
-      fill: color(input.fill, base.fill),
-      foreground: color(input.foreground, base.foreground),
       width: boundedNumber(input.width, base.width, 8, 90),
       height: boundedNumber(input.height, base.height, 4, 30),
       fontSize: boundedNumber(input.fontSize, base.fontSize, 8, 48),
       bold: typeof input.bold === 'boolean' ? input.bold : base.bold,
-      shadow: typeof input.shadow === 'boolean' ? input.shadow : base.shadow,
+      states: {
+        default: normalizeAppearance(states.default, legacy),
+        hover: normalizeOverride(states.hover),
+        click: normalizeOverride(states.click),
+      },
     };
   }
   return result;

@@ -2,7 +2,7 @@
 
 Storyline 公开界面的独立本地重建项目。参考站点：`https://line.cece.com/`。
 
-**当前版本：1.0.0，已依据原站真实起始页、游戏菜单和竖屏布局还原可配置的预览画面，并将界面参数纳入版本化本地草稿。不是原站源码，尚未完成整站像素级和服务端验收。** 本地版本不会发送短信、调用原站生成接口或创建真实账号。页面标题已标记为本地预览。
+**当前版本：1.1.0，起始页与菜单按钮的默认／悬停／点击外观可分别保存，界面设置与实际试玩使用同一套状态样式，继续兼容旧版草稿。不是原站源码，尚未完成整站像素级和服务端验收。** 本地版本不会发送短信、调用原站生成接口或创建真实账号。页面标题已标记为本地预览。
 
 ## 本地环境
 
@@ -30,7 +30,7 @@ docker compose --profile test run --rm verify sh -lc "npm ci --no-audit --no-fun
 docker compose --profile preview up -d --build --wait preview
 
 # 在真实构建预览中回归编辑器（容器间使用内部端口 4173）
-docker compose --profile test run --rm -e BASE_URL=http://preview:4173 verify sh -lc "npm ci --no-audit --no-fund && npx playwright test tests/e2e/editor.spec.ts tests/e2e/v040.spec.ts tests/e2e/v050.spec.ts tests/e2e/v060.spec.ts tests/e2e/v070.spec.ts tests/e2e/v080.spec.ts tests/e2e/v090.spec.ts tests/e2e/v100.spec.ts tests/e2e/create-project.spec.ts"
+docker compose --profile test run --rm -e BASE_URL=http://preview:4173 verify sh -lc "npm ci --no-audit --no-fund && npx playwright test tests/e2e/editor.spec.ts tests/e2e/v040.spec.ts tests/e2e/v050.spec.ts tests/e2e/v060.spec.ts tests/e2e/v070.spec.ts tests/e2e/v080.spec.ts tests/e2e/v090.spec.ts tests/e2e/v100.spec.ts tests/e2e/v110.spec.ts tests/e2e/create-project.spec.ts"
 
 # 停止本项目，保留依赖卷
 docker compose down
@@ -83,6 +83,8 @@ docker compose down
 **全局预览与浏览器内读/存档（v0.9）**：在编辑器顶部点击「全局预览」，可在五个预览模块之间切换，使用 竖屏/横屏、读档/存档子标签；一页 6 个档位、共 5 页，读取后恢复本地剧情节点及变量，保存时覆盖现有档位需再次确认。游戏存档与项目草稿使用不同的本地存储键，均不是云备份；结局里的「存档」按钮也仅打开本地保存页面。详见 `docs/V090_PREVIEW_SAVES.md`。
 
 **起始页与菜单视觉配置（v1.0）**：在「界面设置」可修改标题、五个按钮的文案/颜色/尺寸、标题字号、背景色和竖横画幅，保存后「全局预览」使用相同配置；丢弃改动恢复最近保存值，项目撤销/重做、浏览器刷新及 JSON 草稿导入/导出均保留配置。菜单按钮对应本地读取、保存、重新开始和返回游戏，**没有接入原站服务或素材**。详见 `docs/V100_START_MENU.md`。
+
+**按钮三态（v1.1）**：起始页和菜单五个按钮可分别编辑默认、悬停、点击外观；未单独配置的状态字段继承默认值。保存后刷新、JSON 备份、撤销重做均保留状态配置，编辑器强制状态预览与实际鼠标悬停／按压使用相同样式。菜单页丢弃改动后仍选中当前菜单按钮；手机横屏起始页／菜单舞台保持在预览弹窗内，不再横向溢出。此轮修复已有本地实现，未取得新的登录后原站状态证据；起始页媒体配置和原站像素终验继续待办。详见 `docs/V110_BUTTON_STATES.md`。
 
 ```powershell
 # 桌面、手机播放器的静态开始/读档页对比

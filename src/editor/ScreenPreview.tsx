@@ -1,4 +1,6 @@
-import type { ScreenButtonKey, ScreenDesign, ScreenMode } from './screenDesignModel';
+import type { CSSProperties } from 'react';
+import { screenButtonAppearance } from './screenDesignModel';
+import type { ScreenButtonKey, ScreenButtonState, ScreenDesign, ScreenMode } from './screenDesignModel';
 import './screenDesign.css';
 
 export function ScreenPreview({ kind, design, onButton, selected, previewState }: {
@@ -6,7 +8,7 @@ export function ScreenPreview({ kind, design, onButton, selected, previewState }
   design: ScreenDesign;
   onButton: (key: ScreenButtonKey) => void;
   selected?: ScreenButtonKey | null;
-  previewState?: '默认' | '悬停' | '点击';
+  previewState?: ScreenButtonState;
 }) {
   const start = kind === 'start';
   const order: ScreenButtonKey[] = start ? ['start'] : ['load','save','restart','back'];
@@ -20,17 +22,26 @@ export function ScreenPreview({ kind, design, onButton, selected, previewState }
     <div className="studio-book-buttons">
       {order.map(key => {
         const button = design.buttons[key];
-        const lit = selected === key && previewState !== undefined && previewState !== '默认';
+        const appearance = (state: ScreenButtonState) => screenButtonAppearance(button, state);
+        const stateStyle = (state: ScreenButtonState) => {
+          const visual = appearance(state);
+          return {
+            ['--screen-' + state + '-fill']: visual.fill,
+            ['--screen-' + state + '-foreground']: visual.foreground,
+            ['--screen-' + state + '-shadow']: visual.shadow ? start ?
+              '0 0 24px #ffc32657,0 8px 20px #ffbf273f' : '0 2px 12px #0008' : 'none',
+          };
+        };
         return <button key={key} type="button" data-testid={'studio-book-button-' + key}
           className={'studio-book-button ' + (selected === key ? 'selected' : '')}
+          data-preview-state={previewState === undefined ? undefined : selected === key ? previewState : 'default'}
           style={{
+            ...stateStyle('default'), ...stateStyle('hover'), ...stateStyle('click'),
             width:button.width + '%', height:button.height + '%',
-            backgroundColor:button.fill, color:button.foreground, fontSize:button.fontSize,
+            backgroundColor:'var(--screen-fill)', color:'var(--screen-foreground)',
+            boxShadow:'var(--screen-shadow)', fontSize:button.fontSize,
             fontWeight:button.bold ? 700 : 400,
-            boxShadow:button.shadow ? start ?
-              '0 0 24px #ffc32657,0 8px 20px #ffbf273f' : '0 2px 12px #0008' : 'none',
-            filter:lit ? (previewState === '悬停' ? 'brightness(.9)' : 'brightness(.76)') : undefined,
-          }}
+          } as CSSProperties}
           onClick={() => onButton(key)}>{button.label}</button>;
       })}
     </div>

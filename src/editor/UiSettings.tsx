@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type { ScreenTab } from './model';
 import { ScreenPreview } from './ScreenPreview';
-import { normalizeScreenDesign } from './screenDesignModel';
-import type { ScreenButtonKey, ScreenButtonDesign, ScreenDesign } from './screenDesignModel';
+import { normalizeScreenDesign, screenButtonAppearance } from './screenDesignModel';
+import type { ScreenButtonKey, ScreenButtonDesign, ScreenButtonState, ScreenButtonAppearance, ScreenDesign } from './screenDesignModel';
 
 const screens: { id: ScreenTab; title: string; icon: string }[] = [
   { id: 'intro', title: '片头', icon: 'film' },
@@ -25,7 +25,7 @@ export function UiSettings({ design, onSave, notify }: {
   const [draft, setDraft] = useState<ScreenDesign>(() => normalizeScreenDesign(design));
   const [tab, setTab] = useState<ScreenTab>('title');
   const [activeButton, setActiveButton] = useState<ScreenButtonKey>('start');
-  const [buttonState, setButtonState] = useState<'默认' | '悬停' | '点击'>('默认');
+  const [buttonState, setButtonState] = useState<ScreenButtonState>('default');
   const [gameX, setGameX] = useState(5);
   const [gameY, setGameY] = useState(12);
   const [horizontalAlign, setHorizontalAlign] = useState<'left' | 'center' | 'right'>('left');
@@ -37,11 +37,12 @@ export function UiSettings({ design, onSave, notify }: {
   const activeScreen = tab === 'menu' ? 'menu' : 'start';
   const activeTitle = screens.find(screen => screen.id === tab)?.title ?? '起始页';
   const current = draft.buttons[activeButton];
+  const currentAppearance = screenButtonAppearance(current, buttonState);
   const background = activeScreen === 'menu' ? draft.menuBackground : draft.startBackground;
 
   function changeTab(next: ScreenTab) {
     setTab(next);
-    setButtonState('默认');
+    setButtonState('default');
     if (next === 'menu' && activeButton === 'start') setActiveButton('load');
     if (next === 'title') setActiveButton('start');
   }
@@ -53,6 +54,16 @@ export function UiSettings({ design, onSave, notify }: {
       },
     }));
   }
+  function updateAppearance(patch: Partial<ScreenButtonAppearance>) {
+    setDraft(old => {
+      const button = old.buttons[activeButton];
+      return { ...old, buttons: { ...old.buttons, [activeButton]: {
+        ...button, states: { ...button.states,
+          [buttonState]: { ...button.states[buttonState], ...patch },
+        },
+      } } };
+    });
+  }
   function changeBackground(next: string) {
     setDraft(old => ({ ...old,
       [activeScreen === 'menu' ? 'menuBackground' : 'startBackground']: next,
@@ -60,8 +71,8 @@ export function UiSettings({ design, onSave, notify }: {
   }
   function discard() {
     setDraft(normalizeScreenDesign(design));
-    setActiveButton('start');
-    setButtonState('默认');
+    setActiveButton(tab === 'menu' ? (menuKeys.includes(activeButton) ? activeButton : 'load') : 'start');
+    setButtonState('default');
     setGameX(5);setGameY(12);
     setHorizontalAlign('left');setVerticalAlign('top');
     notify('已放弃尚未保存的本地界面修改，不影响原站。');
@@ -149,22 +160,22 @@ export function UiSettings({ design, onSave, notify }: {
               </select>
             </label>}
             <div className="studio-field"><span>按钮状态</span>
-              <div className="studio-ui-state-buttons">
-                {(['默认','悬停','点击'] as const).map(item =>
-                  <button key={item} aria-pressed={buttonState === item}
-                    onClick={() => setButtonState(item)}>{item}</button>)}
+              <div className="studio-ui-state-buttons" role="group" aria-label="按钮状态">
+                {([['default','默认'],['hover','悬停'],['click','点击']] as const).map(([state,label]) =>
+                  <button key={state} aria-pressed={buttonState === state}
+                    onClick={() => setButtonState(state)}>{label}</button>)}
               </div>
             </div>
             <div className="studio-field"><span>底色</span>
               <div className="studio-ui-colors">
                 {palette.map(hex => <button key={hex} aria-label={'背景色 ' + hex}
-                  style={{backgroundColor:hex}} onClick={() => updateButton({fill:hex})}/>)}
-                <input aria-label="自定义按钮背景色" type="color" value={current.fill}
-                  onChange={e => updateButton({fill:e.target.value})}/>
+                  style={{backgroundColor:hex}} onClick={() => updateAppearance({fill:hex})}/>)}
+                <input aria-label="自定义按钮背景色" type="color" value={currentAppearance.fill}
+                  onChange={e => updateAppearance({fill:e.target.value})}/>
               </div>
             </div>
-            <label className="studio-checkbox"><input type="checkbox" checked={current.shadow}
-              onChange={e => updateButton({shadow:e.target.checked})}/>投影</label>
+            <label className="studio-checkbox"><input type="checkbox" checked={currentAppearance.shadow}
+              onChange={e => updateAppearance({shadow:e.target.checked})}/>投影</label>
             <div className="studio-field"><span>宽度 × 高度 (%)</span>
               <div className="studio-ui-number-grid">
                 <input aria-label="按钮宽度" type="number" min={8} max={90} value={current.width}
@@ -179,7 +190,7 @@ export function UiSettings({ design, onSave, notify }: {
                 onChange={e => updateButton({label:e.target.value})}/></label>
             <div className="studio-field"><span>文字色</span>
               <div className="studio-ui-colors"><input type="color" aria-label="文字颜色"
-                value={current.foreground} onChange={e => updateButton({foreground:e.target.value})}/></div>
+                value={currentAppearance.foreground} onChange={e => updateAppearance({foreground:e.target.value})}/></div>
             </div>
             <label className="studio-field"><span>字号 (px)</span>
               <input type="number" aria-label="按钮字号" min={8} max={48} value={current.fontSize}

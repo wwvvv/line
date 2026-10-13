@@ -38,7 +38,11 @@
   background:#f2f2f3!important; border-radius:30px; color:#15151a!important;
   padding:8px 20px; min-width:158px;
 }
-.studio-preview-source-stage {position:relative;display:block;overflow:hidden;padding:0;background:#0d0b12;}
+/* Explicit width prevents the generic 310px minimum height from widening a phone's 16:9 stage. */
+.studio-preview-source-stage {
+  position:relative;display:block;overflow:hidden;padding:0;background:#0d0b12;
+  width:calc(100% - 32px);min-width:0;min-height:0;
+}
 .studio-preview-source-stage>.studio-book-screen {position:absolute;inset:0;width:100%;height:100%;}
 .studio-preview-shell.studio-preview-portrait .studio-local-preview-stage {
   width: min(340px,calc(100% - 30px)); min-height:480px;
