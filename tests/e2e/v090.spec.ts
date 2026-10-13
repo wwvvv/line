@@ -41,7 +41,7 @@ test('preview has five source-observed modules, two orientations and 30 paged sl
   await expect(dialog.getByTestId('studio-preview-opening')).toBeVisible();
   await dialog.getByRole('button',{name:'进入起始页'}).click();
   await expect(dialog.getByTestId('studio-preview-start')).toBeVisible();
-  await dialog.getByTestId('studio-preview-start').getByRole('button',{name:'开始阅读'}).click();
+  await dialog.getByTestId('studio-preview-start').getByRole('button',{name:'开始游戏'}).click();
   await expect(dialog.getByTestId('studio-local-player')).toBeVisible();
 
   const direction=dialog.getByRole('group',{name:'预览方向'});

@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon';
 import type { ScreenTab } from './model';
 import { ScreenPreview } from './ScreenPreview';
 import { BackgroundMediaControls } from './BackgroundMediaControls';
-import { normalizeScreenDesign, screenButtonAppearance } from './screenDesignModel';
+import { normalizeScreenDesign, screenButtonAppearance, screenButtonKeys } from './screenDesignModel';
 import type { ScreenButtonKey, ScreenButtonDesign, ScreenButtonState, ScreenButtonAppearance, ScreenDesign } from './screenDesignModel';
 
 const screens: { id: ScreenTab; title: string; icon: string }[] = [
@@ -35,11 +35,16 @@ export function UiSettings({ design, onSave, notify, active }: {
   const [horizontalAlign, setHorizontalAlign] = useState<'left' | 'center' | 'right'>('left');
   const [verticalAlign, setVerticalAlign] = useState<'top' | 'middle' | 'bottom'>('top');
 
-  useEffect(() => { setDraft(normalizeScreenDesign(design)); setMediaReset(value => value + 1); }, [design]);
+  useEffect(() => {
+    setDraft(normalizeScreenDesign(design));
+    setMediaReset(value => value + 1);
+    setActiveButton(key => key === 'startLoad' && design.startLayout !== 'start-load' ? 'start' : key);
+  }, [design]);
   const saved = JSON.stringify(draft) === JSON.stringify(design);
   const screenKind = tab === 'title' ? 'start' : tab === 'menu' ? 'menu' : null;
   const activeScreen = tab === 'menu' ? 'menu' : 'start';
   const activeTitle = screens.find(screen => screen.id === tab)?.title ?? '起始页';
+  const buttonKeys = screenButtonKeys(screenKind ?? 'start', draft);
   const current = draft.buttons[activeButton];
   const currentAppearance = screenButtonAppearance(current, buttonState);
   const background = activeScreen === 'menu' ? draft.menuBackground : draft.startBackground;
@@ -47,8 +52,8 @@ export function UiSettings({ design, onSave, notify, active }: {
   function changeTab(next: ScreenTab) {
     setTab(next);
     setButtonState('default');
-    if (next === 'menu' && activeButton === 'start') setActiveButton('load');
-    if (next === 'title') setActiveButton('start');
+    if (next === 'menu' && !menuKeys.includes(activeButton)) setActiveButton('load');
+    if (next === 'title' && !screenButtonKeys('start', draft).includes(activeButton)) setActiveButton('start');
   }
   function updateButton(patch: Partial<ScreenButtonDesign>) {
     setDraft(old => ({
@@ -76,7 +81,8 @@ export function UiSettings({ design, onSave, notify, active }: {
   function discard() {
     setMediaReset(value => value + 1);
     setDraft(normalizeScreenDesign(design));
-    setActiveButton(tab === 'menu' ? (menuKeys.includes(activeButton) ? activeButton : 'load') : 'start');
+    const keys = screenButtonKeys(tab === 'menu' ? 'menu' : 'start', design);
+    setActiveButton(keys.includes(activeButton) ? activeButton : keys[0]);
     setButtonState('default');
     setGameX(5);setGameY(12);
     setHorizontalAlign('left');setVerticalAlign('top');
@@ -154,11 +160,11 @@ export function UiSettings({ design, onSave, notify, active }: {
               <div><button className="active">默认按钮</button>
                 <button onClick={() => notify('上传原站按钮图像尚未接入。')}>上传图片</button></div>
             </div>
-            {screenKind === 'menu' && <label className="studio-field">
-              <span>选择菜单按钮</span>
-              <select aria-label="选择菜单按钮" value={activeButton}
-                onChange={e => setActiveButton(e.target.value as ScreenButtonKey)}>
-                {menuKeys.map(key => <option key={key} value={key}>{draft.buttons[key].label}</option>)}
+            {buttonKeys.length > 1 && <label className="studio-field">
+              <span>{screenKind === 'menu' ? '选择菜单按钮' : '选择起始页按钮'}</span>
+              <select aria-label={screenKind === 'menu' ? '选择菜单按钮' : '选择起始页按钮'} value={activeButton}
+                onChange={e => { setActiveButton(e.target.value as ScreenButtonKey); setButtonState('default'); }}>
+                {buttonKeys.map(key => <option key={key} value={key}>{draft.buttons[key].label}</option>)}
               </select>
             </label>}
             <div className="studio-field"><span>按钮状态</span>

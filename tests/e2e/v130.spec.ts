@@ -231,7 +231,7 @@ test('a full local library rejects a new file without changing the existing bind
   await save(page);
   await page.evaluate(async () => {
     await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.open('line.studio.media.v1', 1);
+      const request = indexedDB.open('line.studio.media.v1');
       request.onsuccess = () => {
         const db = request.result;
         const tx = db.transaction('assets', 'readwrite');

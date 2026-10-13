@@ -199,7 +199,7 @@ test('discarding menu changes keeps its property panel on a menu button', async 
   await expect(ui.getByTestId('studio-book-button-back')).toHaveText('返回旅程');
   await expect(ui.getByTestId('studio-book-button-load')).toHaveText('读档');
   await ui.getByRole('navigation', { name: '界面设计类型' }).getByRole('button', { name: '起始页', exact: true }).click();
-  await expect(ui.getByRole('textbox', { name: '按钮文案' })).toHaveValue('开始阅读');
+  await expect(ui.getByRole('textbox', { name: '按钮文案' })).toHaveValue('开始游戏');
 });
 
 test('legacy appearances migrate while invalid state values and unknown fields are discarded', async ({ page }) => {

@@ -5,7 +5,7 @@ import type { BackgroundMediaRef } from './backgroundMediaModel';
  *  This is an independent model derived from observed screen layouts;
  *  it is not the Storyline server's data format.
  */
-export type ScreenButtonKey = 'start' | 'load' | 'save' | 'restart' | 'back';
+export type ScreenButtonKey = 'start' | 'startLoad' | 'load' | 'save' | 'restart' | 'back';
 export type ScreenMode = 'start' | 'menu';
 export type ScreenButtonState = 'default' | 'hover' | 'click';
 
@@ -29,6 +29,7 @@ export interface ScreenButtonDesign {
 }
 
 export interface ScreenDesign {
+  startLayout: 'single' | 'start-load';
   orientation: 'portrait' | 'landscape';
   startTitle: string;
   menuTitle: string;
@@ -80,8 +81,9 @@ function normalizeOverride(raw: unknown): Partial<ScreenButtonAppearance> {
   };
 }
 
-export function defaultScreenDesign(): ScreenDesign {
+function legacyScreenDesign(): ScreenDesign {
   return {
+    startLayout: 'single',
     startTitle: '互动小说',
     orientation: 'landscape',
     menuTitle: '菜单',
@@ -93,6 +95,7 @@ export function defaultScreenDesign(): ScreenDesign {
     menuTitleFontSize: 28,
     buttons: {
       start: button('开始阅读', '#ffc326', '#111111', 22, 13, 20, true, true),
+      startLoad: button('读档', '#ffffff', '#101014', 40, 8, 12),
       load: button('读档', '#ffffff', '#101014', 40, 8, 12),
       save: button('存档', '#ffffff', '#101014', 40, 8, 12),
       restart: button('重新开始', '#ffffff', '#101014', 40, 8, 12),
@@ -101,9 +104,27 @@ export function defaultScreenDesign(): ScreenDesign {
   };
 }
 
+/** Initial template matches the authenticated test project observed in v1.4. */
+export function defaultScreenDesign(): ScreenDesign {
+  const legacy = legacyScreenDesign();
+  return { ...legacy, startLayout: 'start-load', startTitle: '', buttons: {
+    ...legacy.buttons,
+    start: button('开始游戏', '#ffffff', '#101014', 40, 8, 12),
+  } };
+}
+
+export function screenButtonKeys(kind: ScreenMode, design: ScreenDesign): ScreenButtonKey[] {
+  return kind === 'menu' ? ['load','save','restart','back'] :
+    design.startLayout === 'start-load' ? ['start','startLoad'] : ['start'];
+}
+
 export function normalizeScreenDesign(raw: unknown): ScreenDesign {
-  const fallback = defaultScreenDesign(), data = object(raw), buttons = object(data.buttons);
+  const data = object(raw), buttons = object(data.buttons);
+  // Stored v1.0-v1.3 documents have no layout marker. Keep their complete defaults,
+  // including documents predating uiDesign; only fresh documents use the new template.
+  const fallback = data.startLayout === 'start-load' ? defaultScreenDesign() : legacyScreenDesign();
   const result: ScreenDesign = {
+    startLayout: fallback.startLayout,
     orientation: data.orientation === 'portrait' ? 'portrait' : 'landscape',
     startTitle: boundedText(data.startTitle, fallback.startTitle, 120),
     menuTitle: boundedText(data.menuTitle, fallback.menuTitle, 120),
@@ -115,7 +136,7 @@ export function normalizeScreenDesign(raw: unknown): ScreenDesign {
     menuTitleFontSize: boundedNumber(data.menuTitleFontSize, fallback.menuTitleFontSize, 8, 64),
     buttons: { ...fallback.buttons },
   };
-  for (const key of ['start','load','save','restart','back'] as const) {
+  for (const key of ['start','startLoad','load','save','restart','back'] as const) {
     const input = object(buttons[key]);
     const base = fallback.buttons[key];
     const states = object(input.states);

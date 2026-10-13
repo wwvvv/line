@@ -30,6 +30,7 @@ export function LocalStoryPreview({ chapters, variables, screenDesign, onClose }
   function onScreenButton(key: ScreenButtonKey) {
     switch (key) {
       case 'start': startOver(); setPreviewTab('game'); break;
+      case 'startLoad':
       case 'load': showSaves('read'); break;
       case 'save': showSaves('save'); break;
       case 'restart': startOver(); setPreviewTab('game'); break;

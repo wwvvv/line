@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { screenButtonAppearance } from './screenDesignModel';
+import { screenButtonAppearance, screenButtonKeys } from './screenDesignModel';
 import type { ScreenButtonKey, ScreenButtonState, ScreenDesign, ScreenMode } from './screenDesignModel';
 import { BackgroundMedia } from './BackgroundMedia';
 import './screenDesign.css';
@@ -13,15 +13,17 @@ export function ScreenPreview({ kind, design, onButton, selected, previewState, 
   active?: boolean;
 }) {
   const start = kind === 'start';
-  const order: ScreenButtonKey[] = start ? ['start'] : ['load','save','restart','back'];
+  const order = screenButtonKeys(kind, design);
+  const title = start ? design.startTitle : design.menuTitle;
   return <div className={'studio-book-screen studio-book-' + kind}
     data-testid={start ? 'studio-book-start' : 'studio-book-menu'}
+    data-start-layout={start ? design.startLayout : undefined}
     style={{backgroundColor:start ? design.startBackground : design.menuBackground}}>
     <BackgroundMedia media={start ? design.startMedia : design.menuMedia} active={active}/>
-    <strong className="studio-book-title"
+    {title && <strong className="studio-book-title"
       style={{fontSize:start ? design.startTitleFontSize : design.menuTitleFontSize}}>
-      {start ? design.startTitle : design.menuTitle}
-    </strong>
+      {title}
+    </strong>}
     <div className="studio-book-buttons">
       {order.map(key => {
         const button = design.buttons[key];
@@ -31,7 +33,7 @@ export function ScreenPreview({ kind, design, onButton, selected, previewState, 
           return {
             ['--screen-' + state + '-fill']: visual.fill,
             ['--screen-' + state + '-foreground']: visual.foreground,
-            ['--screen-' + state + '-shadow']: visual.shadow ? start ?
+            ['--screen-' + state + '-shadow']: visual.shadow ? start && design.startLayout === 'single' ?
               '0 0 24px #ffc32657,0 8px 20px #ffbf273f' : '0 2px 12px #0008' : 'none',
           };
         };

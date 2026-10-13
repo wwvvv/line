@@ -6,11 +6,14 @@ async function capture(page: import('@playwright/test').Page, name: string, proj
   await page.screenshot({ path: `evidence/local/${project}-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
-test('portal renders local media without outbound production requests', async ({ page }, testInfo) => {
+test('portal renders local media without outbound production requests', async ({ page, baseURL }, testInfo) => {
   const failures: string[] = [];
   const external: string[] = [];
   page.on('pageerror', error => failures.push(error.message));
-  page.on('request', request => { if (/^https?:/.test(request.url()) && !new URL(request.url()).hostname.match(/^(web|localhost|127\.0\.0\.1)$/)) external.push(request.url()); });
+  const localOrigin = new URL(baseURL!).origin;
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== localOrigin) external.push(request.url());
+  });
   await page.goto('/?still=1');
   await expect(page.getByRole('heading', { name: '让想象 即刻实现', exact: true })).toBeVisible();
   await expect(page.locator('.gallery-card')).toHaveCount(3);

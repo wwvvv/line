@@ -1,4 +1,4 @@
-/* v1.0: source-observed opening and menu stage visuals, independent implementation. */
+/* Source-observed screen templates; legacy single-button drafts keep their layout. */
 .studio-book-screen {
   position:relative; width:100%; height:100%; min-width:0; min-height:0;
   overflow:hidden; flex-shrink:0; color:#f5f5f6; isolation:isolate;
@@ -42,6 +42,11 @@
 }
 .studio-book-start .studio-book-button {min-height:max(42px,calc(1.35em + 12px));}
 .studio-book-menu .studio-book-button {min-height:max(28px,calc(1.35em + 12px));}
+/* Two 8%-high buttons start at 66% and 76% of a roomy stage. The spacer
+   can shrink when larger text or a short viewport needs more button space. */
+.studio-book-start[data-start-layout="start-load"] .studio-book-buttons {justify-content:flex-start; padding:0;}
+.studio-book-start[data-start-layout="start-load"] .studio-book-buttons::before {content:""; flex:0 1 64%; min-height:0;}
+.studio-book-start[data-start-layout="start-load"] .studio-book-button {min-height:max(28px,calc(1.35em + 12px));}
 .studio-ui-stage .studio-book-title {font-size:clamp(14px,3vw,36px);}
 .studio-ui-stage .studio-book-button {font-size:clamp(9px,1vw,20px);}
 @media(max-width:700px) {

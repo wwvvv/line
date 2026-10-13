@@ -18,10 +18,11 @@ test('source-inspired start and menu screens render and lead to the correct loca
   const nav=dialog.getByRole('navigation',{name:'预览模块'});
   await nav.getByRole('button',{name:'起始页',exact:true}).click();
   const start=dialog.getByTestId('studio-preview-start');
-  await expect(start.getByText('互动小说')).toBeVisible();
-  const startButton=start.getByRole('button',{name:'开始阅读',exact:true});
+  await expect(start.getByRole('button')).toHaveCount(2);
+  await expect(start.locator('.studio-book-title')).toHaveCount(0);
+  const startButton=start.getByRole('button',{name:'开始游戏',exact:true});
   await expect(startButton).toBeVisible();
-  await expect(startButton).toHaveCSS('background-color','rgb(255, 195, 38)');
+  await expect(startButton).toHaveCSS('background-color','rgb(255, 255, 255)');
   await shot(page,info.project.name,'source-start-landscape');
   await startButton.click();
   await expect(dialog.getByTestId('studio-local-player')).toBeVisible();
@@ -67,7 +68,8 @@ test('UI settings persist edited start/menu visuals to the same preview, through
   const nav=page.getByRole('navigation',{name:'创作模块'});
   await nav.getByRole('button',{name:'界面设置'}).click();
   const ui=page.getByTestId('studio-ui-settings');
-  await expect(ui.getByTestId('studio-book-start').getByText('互动小说')).toBeVisible();
+  await expect(ui.getByTestId('studio-book-start').getByRole('button')).toHaveCount(2);
+  await expect(ui.getByRole('textbox',{name:'起始页标题'})).toHaveValue('');
   await ui.getByRole('textbox',{name:'起始页标题'}).fill('星海漂流');
   await ui.getByRole('textbox',{name:'按钮文案'}).fill('启航');
   await ui.getByRole('button',{name:'背景色 #5689eb'}).click();
@@ -126,7 +128,7 @@ test('screen customization supports undo, redo, and legacy document defaults saf
   await page.getByRole('button',{name:'全局预览'}).click();
   let dialog=page.getByRole('dialog',{name:'本地剧情预览'});
   await dialog.getByRole('navigation',{name:'预览模块'}).getByRole('button',{name:'起始页'}).click();
-  await expect(dialog.getByTestId('studio-preview-start').getByRole('button',{name:'开始阅读'})).toBeVisible();
+  await expect(dialog.getByTestId('studio-preview-start').getByRole('button',{name:'开始游戏'})).toBeVisible();
   await dialog.getByRole('button',{name:'关闭全局预览'}).click();
   await page.getByRole('button',{name:'重做'}).click();
   await page.getByRole('button',{name:'全局预览'}).click();
