@@ -1,0 +1,41 @@
+/* v1.0: source-observed opening and menu stage visuals, independent implementation. */
+.studio-book-screen {
+  position:relative; width:100%; height:100%; min-width:0; min-height:0;
+  overflow:hidden; flex-shrink:0; color:#f5f5f6; isolation:isolate;
+  background:#0d0b12; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.studio-book-title {
+  display:block; position:absolute; z-index:1; width:90%; left:5%;
+  text-align:center; line-height:1.35; font-weight:700; color:#f5f5f5;
+}
+.studio-book-start .studio-book-title { top:29%; }
+.studio-book-menu .studio-book-title { top:8%; }
+.studio-book-buttons {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  justify-content:flex-end; align-items:center; gap:2%; pointer-events:none;
+}
+.studio-book-start .studio-book-buttons {justify-content:center; padding-top:10%;}
+.studio-book-menu .studio-book-buttons {padding-bottom:5%;}
+.studio-book-button {
+  flex:0 0 auto; position:relative; pointer-events:auto; min-height:26px; max-width:92%;
+  padding:5px 14px; text-align:center; white-space:normal;
+  border:1px solid transparent!important; border-radius:999px!important;
+  line-height:1.35; cursor:pointer; transition:filter .12s,border-color .12s;
+}
+.studio-book-button.selected {outline:2px solid #7a70b0;outline-offset:2px;}
+.studio-book-button:hover {filter:brightness(.96);}
+.studio-book-button:active {filter:brightness(.82);}
+.studio-book-start .studio-book-button {min-height:42px;}
+.studio-book-menu .studio-book-button {min-height:28px;}
+.studio-ui-stage .studio-book-title {font-size:clamp(14px,3vw,36px);}
+.studio-ui-stage .studio-book-button {font-size:clamp(9px,1vw,20px);}
+@media(max-width:700px) {
+  .studio-book-title {font-size:clamp(16px,5vw,30px)!important;}
+  .studio-book-menu .studio-book-buttons {gap:2.5%;padding-bottom:7%;}
+  .studio-book-start .studio-book-buttons {padding-top:8%;}
+  .studio-book-start .studio-book-button {min-height:30px;}
+  .studio-book-menu .studio-book-button {min-height:26px;font-size:clamp(10px,2.7vw,12px)!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .studio-book-button {transition:none;}
+}

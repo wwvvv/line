@@ -41,7 +41,7 @@ function LocalAssistant({ onClose, notify }: { onClose: () => void; notify: (mes
 export function Editor() {
   const [tab, setTab] = useState<StudioTab>(editorTabFromUrl);
   const { doc, commit, undo, redo, replaceDocument, canUndo, canRedo } = useStudioDocument();
-  const { chapters, activeChapterId, variables, characters, scenes, writingNotes } = doc;
+  const { chapters, activeChapterId, variables, characters, scenes, writingNotes, uiDesign } = doc;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [functionEditorId, setFunctionEditorId] = useState<string | null>(null);
   const [endingEditorId, setEndingEditorId] = useState<string | null>(null);
@@ -293,14 +293,14 @@ export function Editor() {
           onCreateNode={() => addNode('base')} onSelectStoryNode={setSelectedNodeId} onUpdateStoryNode={updateNode} notify={notify}/>
       </div>
       <div className="studio-pane" style={{ display: tab === 'art-canvas' ? 'flex' : 'none' }}><VisualCanvas notify={notify}/></div>
-      <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings notify={notify}/></div>
+      <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings design={uiDesign} onSave={uiDesign => commit(d => ({ ...d, uiDesign }))} notify={notify}/></div>
     </section>
     <VariableDialog open={variableOpen} onOpenChange={setVariableOpen} values={variables}
       referenceCounts={Object.fromEntries(variables.map(v => [v.key, variableReferenceCount(doc, v.key)]))}
       onChange={variables => commit(d => ({ ...d, variables }), 'variables')}
       onRenameKey={(id, key) => commit(d => renameVariableKey(d, id, key))}
       onDeleteVariable={id => commit(d => deleteVariableAndReferences(d, id))}/>
-    {globalPreview && <LocalStoryPreview chapters={chapters} variables={variables} onClose={() => setGlobalPreview(false)}/>}
+    {globalPreview && <LocalStoryPreview chapters={chapters} variables={variables} screenDesign={uiDesign} onClose={() => setGlobalPreview(false)}/>}
     {notice && <div className="studio-toast" role="status">{notice}<button aria-label="关闭提示" onClick={() => setNotice('')}><Icon name="x" size={14}/></button></div>}
     {publishOpen && <div className="studio-modal-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setPublishOpen(false); }}><div className="studio-preview-dialog" role="dialog" aria-label="发布作品"><header><strong>发布作品</strong><button aria-label="关闭发布作品" onClick={() => setPublishOpen(false)}><Icon name="x"/></button></header><div className="studio-preview-content"><p>本地复刻尚未接入真实账号与发布服务，作品不会对外公开。</p><button onClick={() => setPublishOpen(false)}>知道了</button></div></div></div>}
   </div>;

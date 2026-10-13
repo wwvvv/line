@@ -133,7 +133,7 @@ test('UI designer direction and page types are reactive', async ({ page }, info)
   await page.getByRole('navigation', { name: '创作模块' }).getByRole('button', { name: '界面设置' }).click();
   await expect(page).toHaveURL(/tab=ui-settings/);
   await expect(page.getByTestId('studio-ui-settings')).toBeVisible();
-  await expect(page.getByRole('button', { name: '开始游戏', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '开始阅读', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '竖屏' }).click();
   await expect(page.getByRole('button', { name: '竖屏' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('textbox', { name: '按钮文案' }).fill('启程');
@@ -155,9 +155,9 @@ test('UI designer direction and page types are reactive', async ({ page }, info)
   await expect(page.locator('.studio-ui-dialogue-preview')).toHaveCSS('text-align', 'right');
   await expect(page.locator('.studio-ui-dialogue-preview')).toHaveCSS('justify-content', 'flex-end');
   await page.getByRole('button', { name: '丢弃改动' }).click();
-  await expect(page.getByRole('button', { name: '横屏' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '竖屏' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('navigation', { name: '界面设计类型' }).getByRole('button', { name: '起始页' }).click();
-  await expect(page.getByRole('button', { name: '开始游戏', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '启程', exact: true })).toBeVisible();
 });
 
 test('switching top-level modules preserves in-memory visual and UI drafts', async ({ page }) => {

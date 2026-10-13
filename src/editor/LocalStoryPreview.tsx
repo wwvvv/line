@@ -4,6 +4,8 @@ import type { Edge } from '@xyflow/react';
 import { Icon } from '../components/Icon';
 import { normalizeEndingDesign } from './endingModel';
 import { SaveLoadPanel } from './SaveLoadPanel';
+import { ScreenPreview } from './ScreenPreview';
+import type { ScreenDesign, ScreenButtonKey } from './screenDesignModel';
 import type { SaveLoadMode } from './SaveLoadPanel';
 import './previewShell.css';
 import { beginPreview, currentPreviewNode, edgesForState, followEdge, followTarget, applyOperations, advanceChapter, chapterExitDestination } from './runtime';
@@ -13,17 +15,27 @@ import type { ChapterModel, StudioNode, VariableModel } from './model';
 interface Props {
   chapters: ChapterModel[];
   variables: VariableModel[];
+  screenDesign: ScreenDesign;
   onClose: () => void;
 }
 
-export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
+export function LocalStoryPreview({ chapters, variables, screenDesign, onClose }: Props) {
   const [state, setState] = useState<PlayState>(() => beginPreview(chapters, variables));
   const [history, setHistory] = useState<PlayState[]>([]);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [previewTab, setPreviewTab] = useState<'opening' | 'start' | 'game' | 'menu' | 'saves'>('game');
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('landscape');
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(screenDesign.orientation);
   const [saveMode, setSaveMode] = useState<SaveLoadMode>('read');
   function showSaves(mode: SaveLoadMode = 'read') { setSaveMode(mode); setPreviewTab('saves'); }
+  function onScreenButton(key: ScreenButtonKey) {
+    switch (key) {
+      case 'start': startOver(); setPreviewTab('game'); break;
+      case 'load': showSaves('read'); break;
+      case 'save': showSaves('save'); break;
+      case 'restart': startOver(); setPreviewTab('game'); break;
+      case 'back': setPreviewTab('game'); break;
+    }
+  }
   function loaded(next: PlayState, dialogue: number) {
     setState(next); setHistory([]); setDialogueIndex(dialogue); setPreviewTab('game');
   }
@@ -79,17 +91,11 @@ export function LocalStoryPreview({ chapters, variables, onClose }: Props) {
           <strong>片头</strong><p>暂未添加本地片头素材，不会调用原站视频服务。</p>
           <button onClick={() => setPreviewTab('start')}>进入起始页</button>
         </section>}
-        {previewTab === 'start' && <section className="studio-preview-generic-stage" data-testid="studio-preview-start">
-          <strong>起始页</strong><p>这是独立本地剧情的起始页预览。</p>
-          <button onClick={() => { startOver(); setPreviewTab('game'); }}>开始剧情</button>
-          <button onClick={() => showSaves('read')}>读取本地存档</button>
+        {previewTab === 'start' && <section className="studio-preview-generic-stage studio-preview-source-stage" data-testid="studio-preview-start">
+          <ScreenPreview kind="start" design={screenDesign} onButton={onScreenButton}/>
         </section>}
-        {previewTab === 'menu' && <section className="studio-preview-generic-stage" data-testid="studio-preview-menu">
-          <strong>菜单</strong><p>游戏进度仅保存在当前浏览器。</p>
-          <button onClick={() => setPreviewTab('game')}>返回游戏</button>
-          <button onClick={() => showSaves('save')}>保存进度</button>
-          <button onClick={() => showSaves('read')}>读取进度</button>
-          <button onClick={() => {startOver();setPreviewTab('game');}}>重新开始</button>
+        {previewTab === 'menu' && <section className="studio-preview-generic-stage studio-preview-source-stage" data-testid="studio-preview-menu">
+          <ScreenPreview kind="menu" design={screenDesign} onButton={onScreenButton}/>
         </section>}
         {previewTab === 'saves' && <SaveLoadPanel mode={saveMode} onModeChange={setSaveMode}
           state={state} dialogueIndex={dialogueIndex} chapters={chapters} variables={variables}

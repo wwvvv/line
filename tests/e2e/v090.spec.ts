@@ -41,7 +41,7 @@ test('preview has five source-observed modules, two orientations and 30 paged sl
   await expect(dialog.getByTestId('studio-preview-opening')).toBeVisible();
   await dialog.getByRole('button',{name:'进入起始页'}).click();
   await expect(dialog.getByTestId('studio-preview-start')).toBeVisible();
-  await dialog.getByRole('button',{name:'开始剧情'}).click();
+  await dialog.getByTestId('studio-preview-start').getByRole('button',{name:'开始阅读'}).click();
   await expect(dialog.getByTestId('studio-local-player')).toBeVisible();
 
   const direction=dialog.getByRole('group',{name:'预览方向'});
@@ -53,7 +53,7 @@ test('preview has five source-observed modules, two orientations and 30 paged sl
 
   await modules.getByRole('button',{name:'菜单',exact:true}).click();
   await expect(dialog.getByTestId('studio-preview-menu')).toBeVisible();
-  await dialog.getByRole('button',{name:'读取进度'}).click();
+  await dialog.getByTestId('studio-preview-menu').getByRole('button',{name:'读档',exact:true}).click();
   const panel=dialog.getByTestId('studio-save-load');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('tab',{name:'读档'})).toHaveAttribute('aria-selected','true');

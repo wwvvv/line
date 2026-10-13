@@ -4,6 +4,8 @@ import type { WritingNotes } from './WritingStudio';
 import { isSafeVariableKey } from './variableIntegrity';
 import { normalizeFunctionStage, normalizeFunctionButtonVisual } from './functionStageModel';
 import { normalizeEndingDesign } from './endingModel';
+import { defaultScreenDesign, normalizeScreenDesign } from './screenDesignModel';
+import type { ScreenDesign } from './screenDesignModel';
 
 export interface StudioDocument {
   chapters: ChapterModel[];
@@ -12,6 +14,7 @@ export interface StudioDocument {
   characters: CharacterModel[];
   scenes: SceneModel[];
   writingNotes: WritingNotes;
+  uiDesign: ScreenDesign;
 }
 
 export const LOCAL_DRAFT_KEY = 'line.studio.local.v040';
@@ -20,7 +23,7 @@ const MAX_HISTORY = 45;
 type History = { past: StudioDocument[]; present: StudioDocument; future: StudioDocument[]; group: string; at: number };
 
 export function freshDocument(): StudioDocument {
-  return { chapters: [], activeChapterId: null, variables: [], characters: [], scenes: [], writingNotes: { overall: '', world: '', style: '' } };
+  return { chapters: [], activeChapterId: null, variables: [], characters: [], scenes: [], writingNotes: { overall: '', world: '', style: '' }, uiDesign: defaultScreenDesign() };
 }
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -152,6 +155,7 @@ function normalizedDraft(raw: unknown): StudioDocument | null {
     variables,
     characters: people(doc.characters),
     scenes: people(doc.scenes),
+    uiDesign: normalizeScreenDesign(doc.uiDesign),
     writingNotes: {
       overall: boundedText(doc.writingNotes.overall, 40000),
       world: boundedText(doc.writingNotes.world, 40000),
