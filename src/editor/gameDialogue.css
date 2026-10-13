@@ -1,0 +1,24 @@
+/* The 18% frame height is a local approximation of the observed stage ratio.
+   Text-region percentages are relative to this frame, not to the whole stage. */
+.studio-game-dialogue {
+  position:absolute; z-index:2; left:0; right:0; bottom:0; height:18%;
+  box-sizing:border-box; isolation:isolate; overflow:visible; pointer-events:none;
+  font-family:inherit; line-height:1.5;
+}
+.studio-game-dialogue-background {position:absolute; inset:0; z-index:0; pointer-events:none;}
+.studio-game-dialogue-speaker {
+  position:absolute; z-index:1; bottom:calc(100% + 8px);
+  box-sizing:border-box; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  line-height:1.5; pointer-events:none;
+}
+.studio-game-dialogue-region {
+  position:absolute; z-index:1; box-sizing:border-box; min-width:0; min-height:0;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  pointer-events:auto; touch-action:pan-y;
+}
+.studio-game-dialogue-layout {display:flex; flex-direction:column; min-height:100%; min-width:0;}
+.studio-game-dialogue-text {
+  flex:0 0 auto; min-width:0; margin:0; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.studio-game-dialogue[data-editing="true"] .studio-game-dialogue-region {outline:1px dashed #a895dc; outline-offset:0;}
+.studio-game-dialogue-region:focus-visible {outline:2px solid #c9bcf1; outline-offset:0;}

@@ -5,6 +5,8 @@ import { Icon } from '../components/Icon';
 import { normalizeEndingDesign } from './endingModel';
 import { SaveLoadPanel } from './SaveLoadPanel';
 import { ScreenPreview } from './ScreenPreview';
+import { OpeningScreen } from './OpeningScreen';
+import { GameDialogue } from './GameDialogue';
 import type { ScreenDesign, ScreenButtonKey } from './screenDesignModel';
 import type { SaveLoadMode } from './SaveLoadPanel';
 import './previewShell.css';
@@ -88,9 +90,9 @@ export function LocalStoryPreview({ chapters, variables, screenDesign, onClose }
             <button type="button" key={value} aria-current={previewTab === value ? 'page' : undefined}
               onClick={() => { setPreviewTab(value); if(value === 'saves') setSaveMode('read'); }}>{label}</button>)}
         </nav>
-        {previewTab === 'opening' && <section className="studio-preview-generic-stage" data-testid="studio-preview-opening">
-          <strong>片头</strong><p>暂未添加本地片头素材，不会调用原站视频服务。</p>
-          <button onClick={() => setPreviewTab('start')}>进入起始页</button>
+        {previewTab === 'opening' && <section className="studio-preview-generic-stage studio-preview-source-stage studio-opening-stage" data-testid="studio-preview-opening">
+          <OpeningScreen media={screenDesign.openingMedia} active autoPlay
+            onComplete={() => setPreviewTab(currentTab => currentTab === 'opening' ? 'start' : currentTab)}/>
         </section>}
         {previewTab === 'start' && <section className="studio-preview-generic-stage studio-preview-source-stage" data-testid="studio-preview-start">
           <ScreenPreview kind="start" design={screenDesign} onButton={onScreenButton}/>
@@ -106,9 +108,10 @@ export function LocalStoryPreview({ chapters, variables, screenDesign, onClose }
             <div className="studio-local-preview-chapter">{chapter?.title} · {current.data.kind === 'ending' ? '结局' : '互动剧情'}</div>
             <h2>{current.data.title}</h2>
             {current.data.outline && <p className="studio-local-preview-outline">{current.data.outline}</p>}
-            {current.data.kind === 'base' && lines.length > 0 && <div className="studio-local-preview-dialogue">
-              <strong>{lines[Math.min(dialogueIndex, lines.length - 1)]?.speaker || '旁白'}</strong>
-              <p>{lines[Math.min(dialogueIndex, lines.length - 1)]?.text}</p>
+            {current.data.kind === 'base' && lines.length > 0 && <div className={'studio-local-game-scene ' + orientation}>
+              <GameDialogue design={screenDesign.gameDialogue}
+                speaker={lines[Math.min(dialogueIndex, lines.length - 1)]?.speaker || '旁白'}
+                text={lines[Math.min(dialogueIndex, lines.length - 1)]?.text || ''}/>
             </div>}
             {current.data.kind === 'video' && <div className="studio-local-preview-video">
               {current.data.videoUrl ? <video controls src={current.data.videoUrl} playsInline onEnded={() => {

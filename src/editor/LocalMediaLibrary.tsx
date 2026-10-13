@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '../components/Icon';
-import type { BackgroundMediaRef } from './backgroundMediaModel';
+import type { BackgroundMediaKind, BackgroundMediaRef } from './backgroundMediaModel';
 import { createLocalMediaFolder, getLocalMedia, importLocalMedia, listLocalLibrary, MEDIA_LIBRARY_LIMIT, moveLocalMedia } from './localMediaStore';
 import type { LocalMediaAsset, LocalMediaFolder, LocalMediaLibrary } from './localMediaStore';
 
@@ -45,8 +45,9 @@ function MediaThumbnail({ asset }: { asset: LocalMediaAsset }) {
   </span>;
 }
 
-export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus }: {
+export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus, mediaKind }: {
   selectedId?: string;
+  mediaKind?: BackgroundMediaKind;
   onSelect: (media: BackgroundMediaRef) => void;
   onClose: () => void;
   onReturnFocus: () => void;
@@ -80,7 +81,7 @@ export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus
   const needle = query.trim().toLocaleLowerCase();
   const unavailableCategory = category === 'audio' || category === 'text';
   const folders = library.folders.filter(item => item.parentId === folderId && (category === 'all' || category === 'folder') && item.name.toLocaleLowerCase().includes(needle));
-  const assets = library.assets.filter(item => item.folderId === folderId && (category === 'all' || category === item.kind) && item.name.toLocaleLowerCase().includes(needle));
+  const assets = library.assets.filter(item => (!mediaKind || item.kind === mediaKind) && item.folderId === folderId && (category === 'all' || category === item.kind) && item.name.toLocaleLowerCase().includes(needle));
   const trail = folderTrail(library.folders, folderId);
   const percent = Math.min(100, library.bytes / MEDIA_LIBRARY_LIMIT.bytes * 100);
 
@@ -107,7 +108,8 @@ export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus
   }
   function chooseFile(file: File | undefined) {
     if (!file) return;
-    void mutate(() => importLocalMedia(file, file.type.startsWith('video/') ? 'video' : 'image', folderId), '素材已加入素材库，点击素材即可用于背景。');
+    if (mediaKind && !file.type.startsWith(mediaKind + '/')) { setError('片头仅支持 MP4 / WebM 视频。'); return; }
+    void mutate(() => importLocalMedia(file, file.type.startsWith('video/') ? 'video' : 'image', folderId), '素材已加入素材库，点击素材即可用于' + (mediaKind === 'video' ? '片头' : '背景') + '。');
   }
 
   return <Dialog.Root open onOpenChange={value => { if (!value) onClose(); }}>
@@ -125,14 +127,14 @@ export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus
         </header>
         <div className="studio-library-toolbar">
           <div className="studio-library-categories" role="group" aria-label="素材类型">
-            {categories.map(item => <button type="button" key={item.id} aria-pressed={category === item.id} onClick={() => { setCategory(item.id); setStatus(''); }}>
+            {categories.filter(item => !mediaKind || ['all', 'folder', mediaKind].includes(item.id)).map(item => <button type="button" key={item.id} aria-pressed={category === item.id} onClick={() => { setCategory(item.id); setStatus(''); }}>
               <Icon name={item.icon} size={14}/>{item.label}
             </button>)}
           </div>
           <label className="studio-library-search"><Icon name="search" size={15}/><input type="search" aria-label="搜索素材或文件夹名称" placeholder="搜索素材或文件夹名称…" value={query} maxLength={180} onChange={event => setQuery(event.target.value)}/></label>
           <button className="studio-library-new-folder" type="button" disabled={loading || busy || !!readError} onClick={() => { setFolderName(''); setFolderError(''); setFolderOpen(true); }}><Icon name="plus" size={14}/>新建文件夹</button>
           <button className="studio-library-upload" type="button" disabled={loading || busy || !!readError || unavailableCategory} onClick={() => fileInput.current?.click()}><Icon name="upload" size={14}/>上传</button>
-          <input ref={fileInput} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm" data-testid="studio-library-upload-file" aria-label="上传本地背景素材"
+          <input ref={fileInput} hidden type="file" accept={mediaKind === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm'} data-testid="studio-library-upload-file" aria-label="上传本地背景素材"
             onChange={event => { chooseFile(event.target.files?.[0]); event.currentTarget.value = ''; }}/>
         </div>
         <nav className="studio-library-breadcrumb" aria-label="素材文件夹路径">
@@ -152,8 +154,8 @@ export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus
                 </button>
               </li>)}
               {assets.map(asset => <li key={asset.id}>
-                <button type="button" aria-label={'使用素材 ' + asset.name} aria-pressed={asset.id === selectedId} disabled={busy} onClick={() => onSelect({ id: asset.id, kind: asset.kind, name: asset.name })}>
-                  <MediaThumbnail asset={asset}/><strong>{asset.name}</strong><small>{sizeLabel(asset.size)}{asset.id === selectedId ? ' · 当前背景' : ''}</small>
+                <button type="button" aria-label={'使用素材 ' + asset.name} aria-pressed={asset.id === selectedId} disabled={busy} onClick={() => { if (!mediaKind || asset.kind === mediaKind) onSelect({ id: asset.id, kind: asset.kind, name: asset.name }); }}>
+                  <MediaThumbnail asset={asset}/><strong>{asset.name}</strong><small>{sizeLabel(asset.size)}{asset.id === selectedId ? mediaKind === 'video' ? ' · 当前片头' : ' · 当前背景' : ''}</small>
                 </button>
                 <label className="studio-library-move">移动到<select aria-label={'移动素材 ' + asset.name} value={asset.folderId || ''} disabled={busy} onChange={event => { const target = event.target.value || null; void mutate(() => moveLocalMedia(asset.id, target), '素材已移动，已保存的背景引用保持可用。'); }}>
                   <option value="">根目录</option>
@@ -167,7 +169,7 @@ export function LocalMediaLibrary({ selectedId, onSelect, onClose, onReturnFocus
               {needle ? <button type="button" onClick={() => setQuery('')}>清除搜索</button> : <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}><Icon name="upload" size={14}/>上传本地素材</button>}
             </div>}
         </section>
-        <Dialog.Description className="studio-library-description">仅保存在当前浏览器；图片 ≤ 8 MiB，视频 ≤ 40 MiB。JSON 备份不含文件及文件夹，清除背景只解除引用。</Dialog.Description>
+        <Dialog.Description className="studio-library-description">{mediaKind === 'video' ? '片头仅显示视频素材。' : ''}仅保存在当前浏览器；图片 ≤ 8 MiB，视频 ≤ 40 MiB。JSON 备份不含文件及文件夹，清除背景只解除引用。</Dialog.Description>
         <Dialog.Root open={folderOpen} onOpenChange={value => { if (!busy) setFolderOpen(value); }}>
           <Dialog.Portal>
             <Dialog.Overlay className="studio-variable-overlay studio-media-folder-overlay"/>

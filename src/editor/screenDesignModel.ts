@@ -1,5 +1,7 @@
 import { normalizeBackgroundMedia } from './backgroundMediaModel';
 import type { BackgroundMediaRef } from './backgroundMediaModel';
+import { defaultGameDialogueDesign, normalizeGameDialogueDesign } from './gameDialogueModel';
+import type { GameDialogueDesign } from './gameDialogueModel';
 
 /** Local-only visual theme for Start and Menu preview modules.
  *  This is an independent model derived from observed screen layouts;
@@ -37,6 +39,8 @@ export interface ScreenDesign {
   menuBackground: string;
   startMedia: BackgroundMediaRef | null;
   menuMedia: BackgroundMediaRef | null;
+  openingMedia: BackgroundMediaRef | null;
+  gameDialogue: GameDialogueDesign;
   startTitleFontSize: number;
   menuTitleFontSize: number;
   buttons: Record<ScreenButtonKey, ScreenButtonDesign>;
@@ -91,6 +95,8 @@ function legacyScreenDesign(): ScreenDesign {
     menuBackground: '#0d0b12',
     startMedia: null,
     menuMedia: null,
+    openingMedia: null,
+    gameDialogue: defaultGameDialogueDesign(),
     startTitleFontSize: 36,
     menuTitleFontSize: 28,
     buttons: {
@@ -120,6 +126,7 @@ export function screenButtonKeys(kind: ScreenMode, design: ScreenDesign): Screen
 
 export function normalizeScreenDesign(raw: unknown): ScreenDesign {
   const data = object(raw), buttons = object(data.buttons);
+  const openingMedia = normalizeBackgroundMedia(data.openingMedia);
   // Stored v1.0-v1.3 documents have no layout marker. Keep their complete defaults,
   // including documents predating uiDesign; only fresh documents use the new template.
   const fallback = data.startLayout === 'start-load' ? defaultScreenDesign() : legacyScreenDesign();
@@ -132,6 +139,8 @@ export function normalizeScreenDesign(raw: unknown): ScreenDesign {
     menuBackground: color(data.menuBackground, fallback.menuBackground),
     startMedia: normalizeBackgroundMedia(data.startMedia),
     menuMedia: normalizeBackgroundMedia(data.menuMedia),
+    openingMedia: openingMedia?.kind === 'video' ? openingMedia : null,
+    gameDialogue: normalizeGameDialogueDesign(data.gameDialogue),
     startTitleFontSize: boundedNumber(data.startTitleFontSize, fallback.startTitleFontSize, 8, 64),
     menuTitleFontSize: boundedNumber(data.menuTitleFontSize, fallback.menuTitleFontSize, 8, 64),
     buttons: { ...fallback.buttons },

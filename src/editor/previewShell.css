@@ -52,6 +52,8 @@
   width:min(340px,calc(100% - 30px)); aspect-ratio:9/16; min-height:465px; margin-inline:auto;
 }
 .studio-preview-shell.studio-preview-portrait .studio-local-preview-chapter {top:12px;}
+.studio-local-game-scene {position:relative;flex-shrink:0;overflow:hidden;box-sizing:border-box;width:100%;aspect-ratio:16/9;background:#111111;border:1px solid #25252d;border-radius:8px;}
+.studio-local-game-scene.portrait {width:min(340px,100%);aspect-ratio:9/16;}
 .studio-save-load-panel { position:relative; padding:12px 16px 18px; min-height:500px; color:#efeff5; }
 .studio-save-mode-switch {
   display:flex; gap:4px; justify-content:center; margin-bottom:12px;

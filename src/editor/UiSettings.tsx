@@ -3,6 +3,10 @@ import { Icon } from '../components/Icon';
 import type { ScreenTab } from './model';
 import { ScreenPreview } from './ScreenPreview';
 import { BackgroundMediaControls } from './BackgroundMediaControls';
+import { OpeningScreen } from './OpeningScreen';
+import { OpeningMediaControls } from './OpeningMediaControls';
+import { GameDialogue } from './GameDialogue';
+import { GameDialogueControls } from './GameDialogueControls';
 import { normalizeScreenDesign, screenButtonAppearance, screenButtonKeys } from './screenDesignModel';
 import type { ScreenButtonKey, ScreenButtonDesign, ScreenButtonState, ScreenButtonAppearance, ScreenDesign } from './screenDesignModel';
 
@@ -30,10 +34,6 @@ export function UiSettings({ design, onSave, notify, active }: {
   const [tab, setTab] = useState<ScreenTab>('title');
   const [activeButton, setActiveButton] = useState<ScreenButtonKey>('start');
   const [buttonState, setButtonState] = useState<ScreenButtonState>('default');
-  const [gameX, setGameX] = useState(5);
-  const [gameY, setGameY] = useState(12);
-  const [horizontalAlign, setHorizontalAlign] = useState<'left' | 'center' | 'right'>('left');
-  const [verticalAlign, setVerticalAlign] = useState<'top' | 'middle' | 'bottom'>('top');
 
   useEffect(() => {
     setDraft(normalizeScreenDesign(design));
@@ -47,7 +47,8 @@ export function UiSettings({ design, onSave, notify, active }: {
   const buttonKeys = screenButtonKeys(screenKind ?? 'start', draft);
   const current = draft.buttons[activeButton];
   const currentAppearance = screenButtonAppearance(current, buttonState);
-  const background = activeScreen === 'menu' ? draft.menuBackground : draft.startBackground;
+  const background = tab === 'intro' ? '#000000' : tab === 'game' ? '#111111' :
+    activeScreen === 'menu' ? draft.menuBackground : draft.startBackground;
 
   function changeTab(next: ScreenTab) {
     setTab(next);
@@ -84,8 +85,6 @@ export function UiSettings({ design, onSave, notify, active }: {
     const keys = screenButtonKeys(tab === 'menu' ? 'menu' : 'start', design);
     setActiveButton(keys.includes(activeButton) ? activeButton : keys[0]);
     setButtonState('default');
-    setGameX(5);setGameY(12);
-    setHorizontalAlign('left');setVerticalAlign('top');
     notify('已放弃尚未保存的本地界面修改，不影响原站。');
   }
   function save() {
@@ -121,13 +120,8 @@ export function UiSettings({ design, onSave, notify, active }: {
           {screenKind ? <ScreenPreview kind={screenKind} design={draft}
             onButton={setActiveButton} selected={activeButton}
             previewState={buttonState} active={active}/> :
-          tab === 'intro' ? <div className="studio-ui-stage-message">片头画面 · 暂无本地视频素材</div> :
-          tab === 'game' ? <div className="studio-ui-dialogue-preview" style={{
-            position:'absolute',left:clamp(gameX,0,80)+'%',bottom:clamp(gameY,0,80)+'%',
-            width:clamp(100-gameX,10,90)+'%',display:'flex',flexDirection:'column',
-            justifyContent:verticalAlign === 'top' ? 'flex-start' : verticalAlign === 'middle' ? 'center' : 'flex-end',
-            textAlign:horizontalAlign,
-          }}>对话框预览 <span>点击按钮编辑布局</span></div> :
+          tab === 'intro' ? <OpeningScreen media={draft.openingMedia} active={active}/> :
+          tab === 'game' ? <GameDialogue design={draft.gameDialogue} text="这里是对话文本示例" speaker="角色名" editing/> :
           <div className="studio-ui-stage-message">读／存档 · 30 个本地档位已在全局预览中实现</div>}
         </div>
         <span className="studio-ui-preview-label">
@@ -207,31 +201,15 @@ export function UiSettings({ design, onSave, notify, active }: {
             <label className="studio-checkbox"><input type="checkbox" checked={current.bold}
               onChange={e => updateButton({bold:e.target.checked})}/>加粗</label>
           </section>
-        </> :
+        </> : tab === 'intro' ?
+        <OpeningMediaControls key={'opening-' + mediaReset} media={draft.openingMedia}
+          active={active} onBusy={setMediaBusy} notify={notify}
+          onChange={media => setDraft(old => ({ ...old, openingMedia: media }))}/> : tab === 'game' ?
+        <GameDialogueControls design={draft.gameDialogue} onChange={gameDialogue => setDraft(old => ({ ...old, gameDialogue }))}/> :
         <section className="studio-ui-prop-card">
-          <strong>{tab === 'game' ? '游戏界面设置' : activeTitle + '设置'}</strong>
+          <strong>{activeTitle + '设置'}</strong>
           <p className="studio-note">此模块的素材与高级交互仍未接入，暂保留本地布局预览。</p>
         </section>}
-        <section className="studio-ui-prop-card">
-          <div className="studio-ui-align"><span>横向对齐</span>
-            {([['left','左'],['center','居中'],['right','右']] as const).map(([value,label]) =>
-              <button key={value} aria-pressed={horizontalAlign === value}
-                className={horizontalAlign === value ? 'active' : ''}
-                onClick={() => setHorizontalAlign(value)}>{label}</button>)}
-          </div>
-          <div className="studio-ui-align"><span>纵向对齐</span>
-            {([['top','顶'],['middle','居中'],['bottom','底']] as const).map(([value,label]) =>
-              <button key={value} aria-pressed={verticalAlign === value}
-                className={verticalAlign === value ? 'active' : ''}
-                onClick={() => setVerticalAlign(value)}>{label}</button>)}
-          </div>
-          {tab === 'game' && <div className="studio-ui-number-grid">
-            <label>X (%) <input type="number" aria-label="游戏界面 X" value={gameX}
-              onChange={e => setGameX(clamp(Number(e.target.value),0,80))}/></label>
-            <label>Y (%) <input type="number" aria-label="游戏界面 Y" value={gameY}
-              onChange={e => setGameY(clamp(Number(e.target.value),0,80))}/></label>
-          </div>}
-        </section>
         <p className="studio-ui-status">{saved ? '已保存本地演示参数' : '尚未保存 · 无真实发布接口'}</p>
       </aside>
     </div>

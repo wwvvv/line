@@ -149,11 +149,11 @@ test('UI designer direction and page types are reactive', async ({ page }, info)
   await page.getByRole('spinbutton', { name: '按钮字号' }).fill('16');
   await expect(page.getByText('尚未保存 · 无真实发布接口')).toBeVisible();
   await page.getByRole('navigation', { name: '界面设计类型' }).getByRole('button', { name: '游戏界面' }).click();
-  await expect(page.getByText('对话框预览')).toBeVisible();
+  await expect(page.getByTestId('studio-game-dialogue-text')).toHaveText('这里是对话文本示例');
   await page.getByRole('button', { name: '右', exact: true }).click();
   await page.getByRole('button', { name: '底', exact: true }).click();
-  await expect(page.locator('.studio-ui-dialogue-preview')).toHaveCSS('text-align', 'right');
-  await expect(page.locator('.studio-ui-dialogue-preview')).toHaveCSS('justify-content', 'flex-end');
+  await expect(page.getByTestId('studio-game-dialogue-region')).toHaveCSS('text-align', 'right');
+  await expect(page.locator('.studio-game-dialogue-layout')).toHaveCSS('justify-content', 'flex-end');
   await page.getByRole('button', { name: '丢弃改动' }).click();
   await expect(page.getByRole('button', { name: '竖屏' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('navigation', { name: '界面设计类型' }).getByRole('button', { name: '起始页' }).click();
