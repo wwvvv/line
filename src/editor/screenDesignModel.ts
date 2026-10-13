@@ -1,3 +1,6 @@
+import { normalizeBackgroundMedia } from './backgroundMediaModel';
+import type { BackgroundMediaRef } from './backgroundMediaModel';
+
 /** Local-only visual theme for Start and Menu preview modules.
  *  This is an independent model derived from observed screen layouts;
  *  it is not the Storyline server's data format.
@@ -31,6 +34,8 @@ export interface ScreenDesign {
   menuTitle: string;
   startBackground: string;
   menuBackground: string;
+  startMedia: BackgroundMediaRef | null;
+  menuMedia: BackgroundMediaRef | null;
   startTitleFontSize: number;
   menuTitleFontSize: number;
   buttons: Record<ScreenButtonKey, ScreenButtonDesign>;
@@ -82,6 +87,8 @@ export function defaultScreenDesign(): ScreenDesign {
     menuTitle: '菜单',
     startBackground: '#0d0b12',
     menuBackground: '#0d0b12',
+    startMedia: null,
+    menuMedia: null,
     startTitleFontSize: 36,
     menuTitleFontSize: 28,
     buttons: {
@@ -102,6 +109,8 @@ export function normalizeScreenDesign(raw: unknown): ScreenDesign {
     menuTitle: boundedText(data.menuTitle, fallback.menuTitle, 120),
     startBackground: color(data.startBackground, fallback.startBackground),
     menuBackground: color(data.menuBackground, fallback.menuBackground),
+    startMedia: normalizeBackgroundMedia(data.startMedia),
+    menuMedia: normalizeBackgroundMedia(data.menuMedia),
     startTitleFontSize: boundedNumber(data.startTitleFontSize, fallback.startTitleFontSize, 8, 64),
     menuTitleFontSize: boundedNumber(data.menuTitleFontSize, fallback.menuTitleFontSize, 8, 64),
     buttons: { ...fallback.buttons },

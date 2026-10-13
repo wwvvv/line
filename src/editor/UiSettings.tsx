@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type { ScreenTab } from './model';
 import { ScreenPreview } from './ScreenPreview';
+import { BackgroundMediaControls } from './BackgroundMediaControls';
 import { normalizeScreenDesign, screenButtonAppearance } from './screenDesignModel';
 import type { ScreenButtonKey, ScreenButtonDesign, ScreenButtonState, ScreenButtonAppearance, ScreenDesign } from './screenDesignModel';
 
@@ -17,12 +18,15 @@ const palette = ['#000000','#ffffff','#ffc326','#5689eb','#29bd82'];
 const clamp = (value: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 
-export function UiSettings({ design, onSave, notify }: {
+export function UiSettings({ design, onSave, notify, active }: {
+  active: boolean;
   design: ScreenDesign;
-  onSave: (design: ScreenDesign) => void;
+  onSave: (design: ScreenDesign) => boolean;
   notify: (message: string) => void;
 }) {
   const [draft, setDraft] = useState<ScreenDesign>(() => normalizeScreenDesign(design));
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaReset, setMediaReset] = useState(0);
   const [tab, setTab] = useState<ScreenTab>('title');
   const [activeButton, setActiveButton] = useState<ScreenButtonKey>('start');
   const [buttonState, setButtonState] = useState<ScreenButtonState>('default');
@@ -31,7 +35,7 @@ export function UiSettings({ design, onSave, notify }: {
   const [horizontalAlign, setHorizontalAlign] = useState<'left' | 'center' | 'right'>('left');
   const [verticalAlign, setVerticalAlign] = useState<'top' | 'middle' | 'bottom'>('top');
 
-  useEffect(() => { setDraft(normalizeScreenDesign(design)); }, [design]);
+  useEffect(() => { setDraft(normalizeScreenDesign(design)); setMediaReset(value => value + 1); }, [design]);
   const saved = JSON.stringify(draft) === JSON.stringify(design);
   const screenKind = tab === 'title' ? 'start' : tab === 'menu' ? 'menu' : null;
   const activeScreen = tab === 'menu' ? 'menu' : 'start';
@@ -70,6 +74,7 @@ export function UiSettings({ design, onSave, notify }: {
     }));
   }
   function discard() {
+    setMediaReset(value => value + 1);
     setDraft(normalizeScreenDesign(design));
     setActiveButton(tab === 'menu' ? (menuKeys.includes(activeButton) ? activeButton : 'load') : 'start');
     setButtonState('default');
@@ -78,7 +83,10 @@ export function UiSettings({ design, onSave, notify }: {
     notify('已放弃尚未保存的本地界面修改，不影响原站。');
   }
   function save() {
-    onSave(normalizeScreenDesign(draft));
+    if (!onSave(normalizeScreenDesign(draft))) {
+      notify('界面设置未保存：浏览器存储受限。当前修改仍保留，请检查存储权限后重试。');
+      return;
+    }
     notify('本地界面参数已保存到当前浏览器草稿，未调用线上保存接口。');
   }
 
@@ -97,7 +105,7 @@ export function UiSettings({ design, onSave, notify }: {
             onClick={() => setDraft(old=>({...old,orientation:'landscape'}))}>横屏</button>
         </div>
         <button onClick={discard}>丢弃改动</button>
-        <button className="studio-ui-save" onClick={save}>保存</button>
+        <button className="studio-ui-save" disabled={mediaBusy} onClick={save}>保存</button>
       </div>
     </header>
     <div className="studio-ui-content">
@@ -106,7 +114,7 @@ export function UiSettings({ design, onSave, notify }: {
           style={{backgroundColor:background}}>
           {screenKind ? <ScreenPreview kind={screenKind} design={draft}
             onButton={setActiveButton} selected={activeButton}
-            previewState={buttonState}/> :
+            previewState={buttonState} active={active}/> :
           tab === 'intro' ? <div className="studio-ui-stage-message">片头画面 · 暂无本地视频素材</div> :
           tab === 'game' ? <div className="studio-ui-dialogue-preview" style={{
             position:'absolute',left:clamp(gameX,0,80)+'%',bottom:clamp(gameY,0,80)+'%',
@@ -122,16 +130,10 @@ export function UiSettings({ design, onSave, notify }: {
       </main>
       <aside className="studio-ui-props" aria-label="界面属性">
         {screenKind ? <>
-          <section className="studio-ui-prop-group">
-            <div className="studio-field-heading"><strong>背景图</strong><small>—</small></div>
-            <div className="studio-ui-background-controls">
-              <button aria-label="背景图片" onClick={() => notify('本地演示尚未接入图片上传或原站素材库。')}><Icon name="image" size={14}/></button>
-              <button aria-label="AI 生成背景图" onClick={() => notify('未接入AI图片生成，不消耗积分。')}><Icon name="sparkles" size={14}/></button>
-              <button aria-label="本地素材库" onClick={() => notify('原站媒体库未接入本地演示。')}><Icon name="folder" size={14}/></button>
-              <label>背景色<input aria-label="预览背景色" type="color" value={background}
-                onChange={e => changeBackground(e.target.value)}/></label>
-            </div>
-          </section>
+          <BackgroundMediaControls key={screenKind + '-' + mediaReset}
+            media={screenKind === 'start' ? draft.startMedia : draft.menuMedia}
+            color={background} onColor={changeBackground} active={active} notify={notify} onBusy={setMediaBusy}
+            onChange={media => setDraft(old => ({ ...old, [screenKind === 'start' ? 'startMedia' : 'menuMedia']: media }))}/>
           <section className="studio-ui-prop-card">
             <label className="studio-field"><span>{screenKind === 'start' ? '起始页标题' : '菜单标题'}</span>
               <input aria-label={screenKind === 'start' ? '起始页标题' : '菜单标题'}

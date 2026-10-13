@@ -1,20 +1,23 @@
 import type { CSSProperties } from 'react';
 import { screenButtonAppearance } from './screenDesignModel';
 import type { ScreenButtonKey, ScreenButtonState, ScreenDesign, ScreenMode } from './screenDesignModel';
+import { BackgroundMedia } from './BackgroundMedia';
 import './screenDesign.css';
 
-export function ScreenPreview({ kind, design, onButton, selected, previewState }: {
+export function ScreenPreview({ kind, design, onButton, selected, previewState, active = true }: {
   kind: ScreenMode;
   design: ScreenDesign;
   onButton: (key: ScreenButtonKey) => void;
   selected?: ScreenButtonKey | null;
   previewState?: ScreenButtonState;
+  active?: boolean;
 }) {
   const start = kind === 'start';
   const order: ScreenButtonKey[] = start ? ['start'] : ['load','save','restart','back'];
   return <div className={'studio-book-screen studio-book-' + kind}
     data-testid={start ? 'studio-book-start' : 'studio-book-menu'}
     style={{backgroundColor:start ? design.startBackground : design.menuBackground}}>
+    <BackgroundMedia media={start ? design.startMedia : design.menuMedia} active={active}/>
     <strong className="studio-book-title"
       style={{fontSize:start ? design.startTitleFontSize : design.menuTitleFontSize}}>
       {start ? design.startTitle : design.menuTitle}

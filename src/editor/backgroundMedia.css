@@ -1,0 +1,32 @@
+.studio-background-media {
+  position:absolute; inset:0; z-index:0; width:100%; height:100%;
+  object-fit:cover; object-position:center; pointer-events:none;
+}
+.studio-background-unavailable {
+  position:absolute; z-index:2; top:8px; left:8px; max-width:calc(100% - 16px);
+  padding:5px 8px; border-radius:5px; background:#17151dde; color:#cbc7d3; font-size:11px;
+}
+.studio-media-selection {display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;}
+.studio-media-selection > span {flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.studio-media-selection button {flex-shrink:0;padding:5px 8px;border-radius:5px;background:#242129;color:#ddd8e5;}
+.studio-media-hint {margin:8px 0 0;font-size:11px;line-height:1.5;color:#8c8796;}
+.studio-media-error {color:#efafaa;font-size:12px;line-height:1.5;margin:8px 0 0;}
+.studio-media-dialog {
+  position:fixed; z-index:201; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(480px,calc(100vw - 28px)); max-height:80dvh; overflow:auto; box-sizing:border-box;
+  border:1px solid #38343f;border-radius:14px;background:#17151d;color:#ddd9e6;padding:20px;
+  box-shadow:0 20px 80px #0009;font-family:inherit;
+}
+.studio-media-dialog-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.studio-media-dialog-heading h2 {font-size:16px;margin:0;}
+.studio-media-dialog button {font:inherit;cursor:pointer;border:1px solid transparent;color:inherit;}
+.studio-media-dialog-heading button {background:#242129;border-radius:6px;padding:7px;display:flex;}
+.studio-media-dialog > p {font-size:12px;line-height:1.65;color:#a6a0b1;}
+.studio-media-list {list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;}
+.studio-media-list button {width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#211e28;border-radius:9px;padding:12px;}
+.studio-media-list button:hover {background:#2c2736;border-color:#544763;}
+.studio-media-list button:focus-visible,.studio-media-dialog-heading button:focus-visible {outline:2px solid #ac8ee7;outline-offset:2px;}
+.studio-media-list button > span {flex:1;min-width:0;}
+.studio-media-list strong {display:block;overflow-wrap:anywhere;font-size:12px;font-weight:500;}
+.studio-media-list small {display:block;color:#9c94aa;font-size:11px;margin-top:4px;}
+.studio-media-empty {padding:20px 0;text-align:center;}

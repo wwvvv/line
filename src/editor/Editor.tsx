@@ -293,7 +293,12 @@ export function Editor() {
           onCreateNode={() => addNode('base')} onSelectStoryNode={setSelectedNodeId} onUpdateStoryNode={updateNode} notify={notify}/>
       </div>
       <div className="studio-pane" style={{ display: tab === 'art-canvas' ? 'flex' : 'none' }}><VisualCanvas notify={notify}/></div>
-      <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings design={uiDesign} onSave={uiDesign => commit(d => ({ ...d, uiDesign }))} notify={notify}/></div>
+      <div className="studio-pane" style={{ display: tab === 'ui-settings' ? 'flex' : 'none' }}><UiSettings active={tab === 'ui-settings' && !globalPreview} design={uiDesign} onSave={uiDesign => {
+        const next = { ...doc, uiDesign };
+        if (!saveLocalDocument(next)) return false;
+        commit(() => next);
+        return true;
+      }} notify={notify}/></div>
     </section>
     <VariableDialog open={variableOpen} onOpenChange={setVariableOpen} values={variables}
       referenceCounts={Object.fromEntries(variables.map(v => [v.key, variableReferenceCount(doc, v.key)]))}

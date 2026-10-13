@@ -29,7 +29,7 @@ export function StudioDraftActions({ document, replaceDocument, notify, onImport
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      notify('本地草稿 JSON 已导出，不包含临时上传的媒体文件。');
+      notify('本地草稿 JSON 已导出，不包含媒体文件；背景素材仅在原浏览器中可恢复。');
     } catch {
       notify('导出失败：草稿超过本地大小限制或浏览器不支持导出。');
     }
@@ -73,7 +73,7 @@ export function StudioDraftActions({ document, replaceDocument, notify, onImport
             <span>变量：{pending?.variables.length ?? 0}</span>
             <span>角色：{pending?.characters.length ?? 0}</span>
           </div>
-          <small>导入只处理本地 JSON；不调用任何外部接口，也不导入可执行代码或上传媒体。</small>
+          <small>JSON 不包含媒体文件；跨浏览器恢复后，背景素材需重新选择。导入只处理本地草稿，不调用外部接口。</small>
           <footer>
             <button onClick={() => setPending(null)}>取消</button>
             <button className="primary" onClick={() => {
